@@ -2,8 +2,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#0a2941;font:15px/1.6 "Microsoft YaHei",sans-serif}main,nav{width:min(1150px,94%);margin:auto}nav,.row,header,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap}nav{padding:20px 0}nav strong{font-size:22px;margin-right:auto}nav b{background:#123950;color:#62f0dd;padding:6px 10px;border-radius:10px}a{color:inherit;text-decoration:none;font-weight:bold}a:hover{color:#008777}header{position:relative;overflow:hidden;background:radial-gradient(ellipse at 76% 44%,#36789b,#143a55 44%,#09233c 80%);color:white;border-radius:26px;padding:60px 4%;isolation:isolate}header:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#fff2 1px,transparent 1px) 0 0/23px 23px}header img{position:absolute;width:64%;right:-1%;top:50%;transform:translateY(-50%);z-index:-1;filter:drop-shadow(0 20px 14px #041d3677)}h1{font-size:clamp(38px,4vw,61px);line-height:1.22;margin:22px 0;letter-spacing:-2px}header p{color:#c4dceb}small{font-weight:bold;color:#087565;letter-spacing:1px}header small{color:#77ecdc}.button,button{display:inline-block;border:none;border-radius:10px;padding:12px 18px;background:#73efda;color:#103449;font:inherit;font-weight:bold;cursor:pointer}header a:hover{background:white;color:#07354b}.row{margin:26px 0 14px}h2{font-size:25px;margin-right:auto}section{margin:28px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}article,details,.tools{background:white;border:1px solid #d6e2ea;padding:20px;border-radius:18px}article img{width:100%;height:155px;object-fit:contain;background:#214967;border-radius:12px}article a,details a,.tools a{color:#006c61}h3{margin:9px 0}summary{cursor:pointer;font-weight:bold}p{color:#496579}select,input{font:inherit;color:#123950;padding:10px;border:1px solid #b5cbda;border-radius:8px;max-width:100%}.tools{display:flex;gap:15px;align-items:center;flex-wrap:wrap}.tools a{margin-left:auto}footer{padding:20px 0 40px;color:#486679}#notice{background:#fff1cc;padding:10px 16px;border-radius:10px;margin-bottom:12px}
 @media(max-width:850px){header{padding:28px 22px 38vw}header img{width:100%;top:auto;bottom:0;transform:none}nav{font-size:13px;gap:10px}nav strong{font-size:18px}.tools a{margin:0}}
-header .row{max-width:380px}header .row>a:last-child{flex-basis:100%}@media(max-width:850px){header .row{gap:9px}.button{padding:10px 12px}}#mac{margin-top:18px}#upload label{display:block;font-weight:bold}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.fields input,.fields select{display:block;width:100%;margin-top:6px}#drop{background:#eff8f9;border:2px dashed #8bb6bd;border-radius:12px;padding:20px;margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}#drop input{display:block;background:white;max-width:100%;margin-top:8px}#drop label{max-width:100%}#preview{width:98px;border-radius:5px}#feedback{font-size:14px;max-width:100%;color:#12615c}#send:disabled{opacity:.55}#library .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}</style>
-<nav><strong><b>✈</b>　云端小一</strong><a href=#library>玩家涂装</a><a href=#paint>绘制模板</a><a href=#files>下载中心</a><button id=playerBtn type=button>玩家登录 / 注册</button></nav><style>
+header .row{max-width:380px}@media(max-width:850px){header .row{gap:9px}.button{padding:10px 12px}}#upload label{display:block;font-weight:bold}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.fields input,.fields select{display:block;width:100%;margin-top:6px}#drop{background:#eff8f9;border:2px dashed #8bb6bd;border-radius:12px;padding:20px;margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}#drop input{display:block;background:white;max-width:100%;margin-top:8px}#drop label{max-width:100%}#preview{width:98px;border-radius:5px}#feedback{font-size:14px;max-width:100%;color:#12615c}#send:disabled{opacity:.55}#library .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}</style>
+<nav><strong><b>✈</b>　云端小一</strong><a href="https://cloudyi-hangar.onrender.com/#submit" id=communityLink>社区 ↗</a><a href=#paint>绘制模板</a><a href=#files>下载中心</a><button id=playerBtn type=button>玩家登录 / 注册</button></nav><style>
 #playerBox{border:0;border-radius:20px;width:min(410px,94vw);padding:27px;color:#123950;background:#f7fafc;box-shadow:0 20px 90px #081b3c44}
 #playerBox::backdrop{background:#071f39a6}#playerBox form{display:grid;gap:13px}#playerBox [hidden]{display:none!important}#playerBox input{display:block;width:100%;margin-top:5px}#playerBox button{margin:0}#playerBox .plain{color:#185568;background:#d8efef}#playerBox h2{margin:0}#accountMsg{color:#a63c24}#playerBtn{padding:8px 15px;overflow-wrap:anywhere}
 </style><dialog id=playerBox aria-labelledby=accountTitle><div class=row><h2 id=accountTitle>玩家登录</h2><button class=plain type=button id=closeBox aria-label="关闭">×</button></div>
@@ -16,9 +16,9 @@ header .row{max-width:380px}header .row>a:last-child{flex-basis:100%}@media(max-
 <button id=accountSend>登录</button><button type=button class=plain id=switchMode>没有账号？注册玩家</button>
 </form><button id=logout hidden>退出登录</button></dialog>
 <main><div id=notice hidden>本地预览　·　下载可用，社区投稿等待上线。</div>
-<header><div><small>MAC　+　WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a class=button href="CloudYi-Mac-3.3.zip" download>↓ Mac 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small><a href="#mac" onclick="document.getElementById('mac').open=true">Mac 安装说明 ↘</a>　·　Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
-<section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('submit').open=true;location.hash='submit'">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
-<details id=submit><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
+<header><div><small>WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small>Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
+<div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
+<details id=uploadPanel><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
 <p>选择与模板对应的机型。网站用本地模型检查模板和图案。符合条件的投稿会立即公开供玩家下载，其他作品交由站长复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
 <div class=fields>
@@ -28,12 +28,9 @@ header .row{max-width:380px}header .row>a:last-child{flex-basis:100%}@media(max-
 </div>
 <div id=drop><img id=preview hidden alt="投稿预览"><label>选择 PNG 或拖到这里<input type=file id=picture accept="image/png,.png" required></label><small>2048 × 3072 像素　·　最大 24 MB</small></div>
 <label><input type=checkbox id=permit required> 我有权公开分享此作品，并同意审核通过后立即公开供其他玩家下载。</label>
-<div class=row><button type=submit id=send>提交审核</button><strong role=status id=feedback></strong></div><p id=lastReceipt hidden></p></form></details>
+<div class=row><button type=submit id=send>提交审核</button><strong role=status id=feedback></strong></div><p id=lastReceipt hidden></p></form></details></div>
 <section id=paint><h2>绘制模板</h2><div class=tools><select id=model aria-label="选择机型"></select><a id=one download>下载所选 PNG ↓</a><a href=templates.zip download>全部 41 张模板 ↓</a></div><p>在白色区域绘制并另存为 PNG，打开桌宠选择同一机型，点击「导入试穿」。</p></section>
-<details id=mac><summary>Mac 3.3　·　安装与使用</summary>
-<p>适用于 macOS 13 或更新版本，支持 Apple 芯片与 Intel。解压后将 CloudYi.app 拖入「应用程序」。本测试版未使用 Apple 开发者证书签名，也未经过 Apple 公证，系统可能阻止启动。请先核实来源并查看 <a href="https://support.apple.com/zh-cn/102445">Apple 的安全说明</a>。</p>
-<p>在机库选择机型，拖动旋转，滚轮缩放。点击「开始桌面飞行」后，拖动飞机调整位置，右键或双指点按打开菜单。点击程序坞里的应用图标也可返回机库。导入的 PNG 涂装按机型保存在本机。玩家投稿和下载通过本站进行。</p>
-<a href="https://github.com/chenhouquan982716-collab/cloudyi-hangar/tree/main/mac">查看 Mac 源码 ↗</a></details>
+
 <section id=files><h2>下载中心</h2><div class=grid id=filesgrid></div></section>
 <footer>云端小一　/　非官方航空爱好者作品　<a href="https://github.com/Flightradar24/fr24-3d-models">模型来源</a><a href="checksums.txt">文件校验值</a></footer></main>
 <script src=data.js></script><script>
@@ -119,12 +116,20 @@ form.onsubmit=async e=>{
  form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交 · '+({pattern:'图案较复杂，已转人工复核',paused:'站长已开启全人工审核',layout:'模板需要人工复核',previous:'需再次人工确认'}[out.reason]||'等待站长复核')+'。编号 '+out.key.slice(6,14);if(out.live)statusBox.textContent+=' 编号 '+(out.receipt||out.key.split('/')[1].slice(0,8));receipt(params.get('code')+' · '+statusBox.textContent);if(out.live){$('q').value='';lastList=null;await community()}
  }catch{statusBox.textContent='未收到服务器回执，无法确认是否已提交。请检查网络后使用同一文件重试，重复图片不会新增投稿。'}finally{$('send').disabled=false}
 };
-if(location.hash==='#submit')$('submit').open=true;
+function routeCommunity(){
+ const open=['#submit','#library'].includes(location.hash);
+ $('submit').hidden=!open;
+ if(open){
+ $('uploadPanel').open=location.hash==='#submit';
+ requestAnimationFrame(()=>$('submit').scrollIntoView({block:'start'}))
+ }
+}
+window.addEventListener('hashchange',routeCommunity);routeCommunity();
 
 models.forEach(([name,code])=>$('model').add(new Option(name+'　/　'+code,code)));$('model').value='B738';($('model').onchange=()=>$('one').href='templates/'+$('model').value+'.png')();
 function card(parent,name,desc,link,label,img){let e=document.createElement('article');if(img){let i=new Image;i.src=img;i.alt=name;i.loading='lazy';i.onerror=()=>{i.alt='预览加载失败，请刷新或下载原图'};e.append(i)}let h=document.createElement('h3');h.textContent=name;let p=document.createElement('p');p.textContent=desc;let a=document.createElement('a');a.href=link;a.download=link.split('/').pop();a.textContent=label;e.append(h,p,a);if(link.startsWith(api+'/'))a.onclick=async ev=>{ev.preventDefault();try{let r=await fetch(link);if(!r.ok)throw Error();let temp=document.createElement('a');temp.href=URL.createObjectURL(await r.blob());temp.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.png';temp.click();setTimeout(()=>URL.revokeObjectURL(temp.href),30000)}catch{alert('下载失败，请稍后再试')}};$(parent).append(e)}
 ($('q').oninput=()=>{let key=$('q').value.toLowerCase().replace(/[ -]/g,'');$('cards').replaceChildren();for(let [code,title,author,url,img] of paints){let type=models.find(m=>m[1]==code)[0];if((type+code+title+author).toLowerCase().replace(/[ -]/g,'').includes(key))card('cards',title,type+' · '+code+'　/　'+author,url,'下载涂装 PNG ↓',img)}if(!$('cards').childElementCount)$('cards').textContent='还没有匹配的涂装，试试其他关键词。'})();
-for(const [title,desc,file] of [['Mac 桌宠 3.3','macOS 13 及以上 · Apple 芯片与 Intel · 测试版','CloudYi-Mac-3.3.zip'],['Windows 涂装工坊 3.3','主程序、模板与本机共享工具','CloudYi-3.3.zip'],['南航 B-1918 专属版','已单独调整翼尖贴图，推荐体验','CloudYi-B1918.zip'],['白机版 3.2','保留旧版风挡与起落架特写','CloudYi-3.2.zip'],['程序源码与模型资源','包含构建资源、许可与署名','source.zip'],['使用说明','如何导入、试穿和恢复白机','guide.txt']])card('filesgrid',title,desc,file,'下载 ↓');
+for(const [title,desc,file] of [['Windows 涂装工坊 3.3','主程序、模板与本机共享工具','CloudYi-3.3.zip'],['南航 B-1918 专属版','已单独调整翼尖贴图，推荐体验','CloudYi-B1918.zip'],['白机版 3.2','保留旧版风挡与起落架特写','CloudYi-3.2.zip'],['程序源码与模型资源','包含构建资源、许可与署名','source.zip'],['使用说明','如何导入、试穿和恢复白机','guide.txt']])card('filesgrid',title,desc,file,'下载 ↓');
 const originals=paints.slice();let latest=0,lastList=null;
 async function community(){
  const seq=++latest,notice=$('galleryStatus');
