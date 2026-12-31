@@ -1,5 +1,8 @@
 const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
 process.chdir(__dirname);
+const mac=Buffer.concat([0,1].map(i=>fs.readFileSync('packages/macos.'+i)));
+if(crypto.createHash('sha256').update(mac).digest('hex')!=='7cc1fbb5a164b8aebd28b51723d0a459a522a05fb4e3a9e8d625b3e46c2f00e8')throw Error('Mac ZIP mismatch');
+fs.writeFileSync('public/CloudYi-Mac-3.3.zip',mac);
 const models=require('./catalog.json'),paints=[];
 const repo=(process.env.RENDER_GIT_REPO_SLUG|| (fs.existsSync('repository.txt')?fs.readFileSync('repository.txt','utf8').trim():''));
 if(repo&&!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('repository');
