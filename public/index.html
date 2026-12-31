@@ -17,7 +17,7 @@ header .row{max-width:380px}header .row>a:last-child{flex-basis:100%}@media(max-
 </form><button id=logout hidden>退出登录</button></dialog>
 <main><div id=notice hidden>本地预览　·　下载可用，社区投稿等待上线。</div>
 <header><div><small>MAC　+　WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a class=button href="CloudYi-Mac-3.3.zip" download>↓ Mac 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small><a href="#mac" onclick="document.getElementById('mac').open=true">Mac 安装说明 ↘</a>　·　Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
-<section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('submit').open=true;location.hash='submit'">＋ 投稿</button></div><div class=grid id=cards></div></section>
+<section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('submit').open=true;location.hash='submit'">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
 <details id=submit><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
 <p>选择与模板对应的机型。网站用本地模型检查模板和图案。符合条件的投稿会立即公开供玩家下载，其他作品交由站长复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
@@ -110,24 +110,38 @@ form.onsubmit=async e=>{
  try{
  const r=await fetch(api+'/submit?'+params,{method:'POST',body:ready,headers:ticket?{'X-Player':ticket}:{},credentials:'omit'}),out=await r.json();
  if(!r.ok||!out.ok){statusBox.textContent=out.message||'提交失败，请稍后再试。';return}
- form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交，等待站长复核。编号 '+out.key.slice(6,14);if(out.live){$('q').value='';await community()}
+ form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交 · '+({pattern:'图案较复杂，已转人工复核',paused:'站长已开启全人工审核',layout:'模板需要人工复核',previous:'需再次人工确认'}[out.reason]||'等待站长复核')+'。编号 '+out.key.slice(6,14);if(out.live){$('q').value='';lastList=null;await community()}
  }catch{statusBox.textContent='未能确认上传结果，请稍后重试。'}finally{$('send').disabled=false}
 };
 if(location.hash==='#submit')$('submit').open=true;
 
 models.forEach(([name,code])=>$('model').add(new Option(name+'　/　'+code,code)));$('model').value='B738';($('model').onchange=()=>$('one').href='templates/'+$('model').value+'.png')();
-function card(parent,name,desc,link,label,img){let e=document.createElement('article');if(img){let i=new Image;i.src=img;i.alt=name;i.loading='lazy';e.append(i)}let h=document.createElement('h3');h.textContent=name;let p=document.createElement('p');p.textContent=desc;let a=document.createElement('a');a.href=link;a.download=link.split('/').pop();a.textContent=label;e.append(h,p,a);if(link.startsWith(api+'/'))a.onclick=async ev=>{ev.preventDefault();try{let r=await fetch(link);if(!r.ok)throw Error();let temp=document.createElement('a');temp.href=URL.createObjectURL(await r.blob());temp.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.png';temp.click();setTimeout(()=>URL.revokeObjectURL(temp.href),30000)}catch{alert('下载失败，请稍后再试')}};$(parent).append(e)}
+function card(parent,name,desc,link,label,img){let e=document.createElement('article');if(img){let i=new Image;i.src=img;i.alt=name;i.loading='lazy';i.onerror=()=>{i.alt='预览加载失败，请刷新或下载原图'};e.append(i)}let h=document.createElement('h3');h.textContent=name;let p=document.createElement('p');p.textContent=desc;let a=document.createElement('a');a.href=link;a.download=link.split('/').pop();a.textContent=label;e.append(h,p,a);if(link.startsWith(api+'/'))a.onclick=async ev=>{ev.preventDefault();try{let r=await fetch(link);if(!r.ok)throw Error();let temp=document.createElement('a');temp.href=URL.createObjectURL(await r.blob());temp.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.png';temp.click();setTimeout(()=>URL.revokeObjectURL(temp.href),30000)}catch{alert('下载失败，请稍后再试')}};$(parent).append(e)}
 ($('q').oninput=()=>{let key=$('q').value.toLowerCase().replace(/[ -]/g,'');$('cards').replaceChildren();for(let [code,title,author,url,img] of paints){let type=models.find(m=>m[1]==code)[0];if((type+code+title+author).toLowerCase().replace(/[ -]/g,'').includes(key))card('cards',title,type+' · '+code+'　/　'+author,url,'下载涂装 PNG ↓',img)}if(!$('cards').childElementCount)$('cards').textContent='还没有匹配的涂装，试试其他关键词。'})();
 for(const [title,desc,file] of [['Mac 桌宠 3.3','macOS 13 及以上 · Apple 芯片与 Intel · 测试版','CloudYi-Mac-3.3.zip'],['Windows 涂装工坊 3.3','主程序、模板与本机共享工具','CloudYi-3.3.zip'],['南航 B-1918 专属版','已单独调整翼尖贴图，推荐体验','CloudYi-B1918.zip'],['白机版 3.2','保留旧版风挡与起落架特写','CloudYi-3.2.zip'],['程序源码与模型资源','包含构建资源、许可与署名','source.zip'],['使用说明','如何导入、试穿和恢复白机','guide.txt']])card('filesgrid',title,desc,file,'下载 ↓');
-const originals=paints.slice();let latest=0;async function community(){const seq=++latest;
+const originals=paints.slice();let latest=0,lastList=null;
+async function community(){
+ const seq=++latest,notice=$('galleryStatus');
  try{
- const items=await (await fetch(api+'/list',{cache:'no-store',credentials:'omit'})).json();
- if(seq!==latest)return;paints.splice(0,paints.length,...originals);for(const x of items){
-  if(!models.some(m=>m[1]===x.code)||!/^live\/[a-f0-9-]{36}\.png$/.test(x.key))continue;
-  const url=api+'/'+x.key;paints.push([x.code,decodeURIComponent(x.title),decodeURIComponent(x.author)+(x.member?' · 注册玩家':' · 游客或早期投稿'),url,url])
- }
- $('q').oninput();
- }catch{const hint=document.createElement('p');hint.textContent='玩家作品暂时无法加载，稍后请刷新。';$('library').append(hint)}
+  const response=await fetch(api+'/list',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error();
+  const items=await response.json();if(seq!==latest)return;
+  if(!Array.isArray(items))throw Error();
+  const signature=JSON.stringify(items);
+  if(lastList!==signature){
+   const incoming=[];
+   for(const x of items){
+    if(!models.some(m=>m[1]===x.code)||!/^live\/[a-f0-9-]{36}\.png$/.test(x.key))continue;
+    const url=api+'/'+x.key;
+    try{incoming.push([x.code,decodeURIComponent(x.title),decodeURIComponent(x.author)+(x.member?' · 注册玩家':' · 游客或早期投稿'),url,url])}catch{}
+   }
+   paints.splice(0,paints.length,...incoming,...originals);$('q').oninput();lastList=signature
+  }
+  notice.textContent='已同步 '+items.length+' 件公开投稿 · '+new Date().toLocaleTimeString('zh-CN')+' 更新';
+ }catch{if(seq===latest)notice.textContent='同步失败，请点击刷新重试。'}
 }
+$('refreshGallery').onclick=()=>{lastList=null;community()};
+const visibleRefresh=()=>{if(!document.hidden)community()};
+setInterval(visibleRefresh,25000);document.addEventListener('visibilitychange',visibleRefresh);window.addEventListener('pageshow',e=>{if(e.persisted)visibleRefresh()});
 community();
 </script></html>
