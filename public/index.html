@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#0a2941;font:15px/1.6 "Microsoft YaHei",sans-serif}main,nav{width:min(1150px,94%);margin:auto}nav,.row,header,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap}nav{padding:20px 0}nav strong{font-size:22px;margin-right:auto}nav b{background:#123950;color:#62f0dd;padding:6px 10px;border-radius:10px}a{color:inherit;text-decoration:none;font-weight:bold}a:hover{color:#008777}header{position:relative;overflow:hidden;background:radial-gradient(ellipse at 76% 44%,#36789b,#143a55 44%,#09233c 80%);color:white;border-radius:26px;padding:60px 4%;isolation:isolate}header:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#fff2 1px,transparent 1px) 0 0/23px 23px}header img{position:absolute;width:64%;right:-1%;top:50%;transform:translateY(-50%);z-index:-1;filter:drop-shadow(0 20px 14px #041d3677)}h1{font-size:clamp(38px,4vw,61px);line-height:1.22;margin:22px 0;letter-spacing:-2px}header p{color:#c4dceb}small{font-weight:bold;color:#087565;letter-spacing:1px}header small{color:#77ecdc}.button,button{display:inline-block;border:none;border-radius:10px;padding:12px 18px;background:#73efda;color:#103449;font:inherit;font-weight:bold;cursor:pointer}header a:hover{background:white;color:#07354b}.row{margin:26px 0 14px}h2{font-size:25px;margin-right:auto}section{margin:28px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}article,details,.tools{background:white;border:1px solid #d6e2ea;padding:20px;border-radius:18px}article img{width:100%;height:155px;object-fit:contain;background:#214967;border-radius:12px}article a,details a,.tools a{color:#006c61}h3{margin:9px 0}summary{cursor:pointer;font-weight:bold}p{color:#496579}select,input{font:inherit;color:#123950;padding:10px;border:1px solid #b5cbda;border-radius:8px;max-width:100%}.tools{display:flex;gap:15px;align-items:center;flex-wrap:wrap}.tools a{margin-left:auto}footer{padding:20px 0 40px;color:#486679}#notice{background:#fff1cc;padding:10px 16px;border-radius:10px;margin-bottom:12px}
 @media(max-width:850px){header{padding:28px 22px 38vw}header img{width:100%;top:auto;bottom:0;transform:none}nav{font-size:13px;gap:10px}nav strong{font-size:18px}.tools a{margin:0}}
-header .row{max-width:380px}@media(max-width:850px){header .row{gap:9px}.button{padding:10px 12px}}#upload label{display:block;font-weight:bold}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.fields input,.fields select{display:block;width:100%;margin-top:6px}#drop{background:#eff8f9;border:2px dashed #8bb6bd;border-radius:12px;padding:20px;margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}#drop input{display:block;background:white;max-width:100%;margin-top:8px}#drop label{max-width:100%}#preview{width:98px;border-radius:5px}#feedback{font-size:14px;max-width:100%;color:#12615c}#send:disabled{opacity:.55}#library .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}</style>
+header .row{max-width:380px}@media(max-width:850px){header .row{gap:9px}.button{padding:10px 12px}}#upload label{display:block;font-weight:bold}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.fields input,.fields select{display:block;width:100%;margin-top:6px}#drop{background:#eff8f9;border:2px dashed #8bb6bd;border-radius:12px;padding:20px;margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}#drop input{display:block;background:white;max-width:100%;margin-top:8px}#drop label{max-width:100%}#preview{width:98px;border-radius:5px}#feedback{font-size:14px;max-width:100%;color:#12615c}#send:disabled{opacity:.55}#library .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}article{min-width:0;overflow-wrap:anywhere}#galleryStatus{overflow-wrap:anywhere}@media(max-width:620px){input,select{font-size:16px}#q{width:100%;max-width:100%}#library .row{gap:9px}#library{scroll-margin-top:calc(12px + env(safe-area-inset-top))}nav{padding-top:calc(15px + env(safe-area-inset-top))}.fields{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}}</style>
 <nav><strong><b>✈</b>　云端小一</strong><a href="https://cloudyi-hangar.onrender.com/#submit" id=communityLink>社区 ↗</a><a href=#paint>绘制模板</a><a href=#files>下载中心</a><button id=playerBtn type=button>玩家登录 / 注册</button></nav><style>
 #communityLink{padding:9px 18px;border-radius:10px;background:#123950;color:#9ff7e9}
 #playerBox{background:#fff;border:1px solid #cfdee8;border-radius:18px;padding:20px 24px;margin:0 0 18px}
@@ -33,8 +33,8 @@ body.inCommunity #playerBox,body.inCommunity header,body.inCommunity #paint,body
 <small id=loginHint>游客也可以浏览社区和投稿。登录后投稿将使用玩家名署名。</small>
 </form><a id=memberUpload hidden href="#submit">用当前账号投稿 ↗</a><button id=logout hidden>退出登录</button>
 <p id=accountMsg role=status></p></section>
-<header><div><small>WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small>Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
-<div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
+<header><div><small>WINDOWS　 /　 3D 飞机桌宠　 V3.4</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款机型图鉴 · 每次打开换个角度</p><div class=row><a class=button href="CloudYi-3.4.zip" download>↓ Windows 3.4</a><a href=fly.html>3.4 浏览器试玩 ↗</a></div><small>Ctrl + Shift + Y 打开快捷菜单</small></div><img src=jet.png alt="南航 737-800"></header>
+<div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><a href="https://cloudyi-paints.siusiugggg.chatgpt.site/players#library">直达社区 ↗</a><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
 <details id=uploadPanel><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
 <p>选择与模板对应的机型。本地模型检查模板和图案。启用微软 Azure 后，作品名和缩小的涂装图会发送给微软检查。只有两项都通过且开启自动发布时才会上架。其余投稿由站长每周复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
@@ -147,14 +147,19 @@ window.addEventListener('hashchange',routeCommunity);routeCommunity();
 models.forEach(([name,code])=>$('model').add(new Option(name+'　/　'+code,code)));$('model').value='B738';($('model').onchange=()=>$('one').href='templates/'+$('model').value+'.png')();
 function card(parent,name,desc,link,label,img){let e=document.createElement('article');if(img){let i=new Image;i.src=img;i.alt=name;i.loading='lazy';i.onerror=()=>{i.alt='预览加载失败，请刷新或下载原图'};e.append(i)}let h=document.createElement('h3');h.textContent=name;let p=document.createElement('p');p.textContent=desc;let a=document.createElement('a');a.href=link;a.download=link.split('/').pop();a.textContent=label;e.append(h,p,a);if(link.startsWith(api+'/'))a.onclick=async ev=>{ev.preventDefault();try{let r=await fetch(link);if(!r.ok)throw Error();let temp=document.createElement('a');temp.href=URL.createObjectURL(await r.blob());temp.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.png';temp.click();setTimeout(()=>URL.revokeObjectURL(temp.href),30000)}catch{alert('下载失败，请稍后再试')}};$(parent).append(e)}
 ($('q').oninput=()=>{let key=$('q').value.toLowerCase().replace(/[ -]/g,'');$('cards').replaceChildren();for(let [code,title,author,url,img] of paints){let type=models.find(m=>m[1]==code)[0];if((type+code+title+author).toLowerCase().replace(/[ -]/g,'').includes(key))card('cards',title,type+' · '+code+'　/　'+author,url,'下载涂装 PNG ↓',img)}if(!$('cards').childElementCount)$('cards').textContent='还没有匹配的涂装，试试其他关键词。'})();
-for(const [title,desc,file] of [['Windows 涂装工坊 3.3','主程序、模板与本机共享工具','CloudYi-3.3.zip'],['南航 B-1918 专属版','已单独调整翼尖贴图，推荐体验','CloudYi-B1918.zip'],['白机版 3.2','保留旧版风挡与起落架特写','CloudYi-3.2.zip'],['程序源码与模型资源','包含构建资源、许可与署名','source.zip'],['使用说明','如何导入、试穿和恢复白机','guide.txt']])card('filesgrid',title,desc,file,'下载 ↓');
-const originals=paints.slice();let latest=0,lastList=null;
-async function community(){
+for(const [title,desc,file] of [['Windows 图鉴机库 3.4','41 款机型图片、快捷菜单与涂装工坊','CloudYi-3.4.zip'],['Windows 涂装工坊 3.3','主程序、模板与本机共享工具','CloudYi-3.3.zip'],['南航 B-1918 专属版','已单独调整翼尖贴图，推荐体验','CloudYi-B1918.zip'],['白机版 3.2','保留旧版风挡与起落架特写','CloudYi-3.2.zip'],['程序源码与模型资源','包含构建资源、许可与署名','source.zip'],['使用说明','如何导入、试穿和恢复白机','guide.txt']])card('filesgrid',title,desc,file,'下载 ↓');
+const originals=paints.slice();let latest=0,lastList=null,retryTimer=0;
+ const bootGallery=/*GALLERY_SEED*/null;
+ async function getList(){
+ const ctrl=typeof AbortController==='function'?new AbortController():null;
+ let timer;
+ try{return await Promise.race([fetch(api+'/list',{cache:'no-store',credentials:'omit',...(ctrl?{signal:ctrl.signal}:{})}).then(r=>{if(!r.ok)throw Error();return r.json()}),new Promise((_,reject)=>{timer=setTimeout(()=>{if(ctrl)ctrl.abort();reject(Error('timeout'))},12000)})])}
+ finally{clearTimeout(timer)}
+ }
+async function community(attempt=0,seed=null){clearTimeout(retryTimer);
  const seq=++latest,notice=$('galleryStatus');
  try{
-  const response=await fetch(api+'/list',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error();
-  const items=await response.json();if(seq!==latest)return;
+  const items=Array.isArray(seed)?seed:await getList();if(seq!==latest)return;
   if(!Array.isArray(items))throw Error();
   const signature=JSON.stringify(items);
   if(lastList!==signature){
@@ -167,10 +172,15 @@ async function community(){
    paints.splice(0,paints.length,...incoming,...originals);$('q').oninput();lastList=signature
   }
   notice.textContent='已同步 '+items.length+' 件公开投稿 · '+new Date().toLocaleTimeString('zh-CN')+' 更新';
- }catch{if(seq===latest)notice.textContent='同步失败，请点击刷新重试。'}
+  }catch{
+ if(seq!==latest)return;
+ const prefix=lastList!==null?'保留上次同步结果。':'';
+ if(attempt<2){notice.textContent=prefix+'网络暂时不稳定，正在重试…';retryTimer=setTimeout(()=>community(attempt+1),[1200,3500][attempt]);return}
+ notice.textContent=prefix+'暂时无法同步，联网后会自动重试。';
+ }
 }
 $('refreshGallery').onclick=()=>{lastList=null;community()};
 const visibleRefresh=()=>{if(!document.hidden&&!$('submit').hidden)community()};
-setInterval(visibleRefresh,25000);document.addEventListener('visibilitychange',visibleRefresh);window.addEventListener('pageshow',e=>{if(e.persisted)visibleRefresh()});
+window.addEventListener('online',visibleRefresh);setInterval(visibleRefresh,25000);document.addEventListener('visibilitychange',visibleRefresh);window.addEventListener('pageshow',e=>{if(e.persisted)visibleRefresh()});
 window.addEventListener('hashchange',visibleRefresh);visibleRefresh();
 </script></html>
