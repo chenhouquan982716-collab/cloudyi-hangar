@@ -1,8 +1,9 @@
 ﻿云端小一　·　社区投稿
 Cloud Yi community submissions
 
-在下载站选择「投稿」，用 GitHub 账号提交你有权公开的作品。投稿图片、文字和账号名会公开显示。审核通过后，管理员会把作品加入涂装库。下方的本机共享库仅供离线测试。
-Select 投稿 on the site and use GitHub to submit work you have permission to publish. Images, text and your account name will be public. Approved works are added to the gallery by the maintainer. The local gallery below is for offline testing only.
+官网选择「投稿」，选机型、填作品名并上传 2048 × 3072 PNG。无需账号，可匿名。审核通过后图片、作品名与署名才会公开。请只分享有权公开的作品。
+Select 投稿 on the site, choose an aircraft, enter a title and upload a 2048 × 3072 PNG. No account is required. Attribution is optional. The image, title and credit are published only after approval. Only share work you have permission to publish.
+
 云端小一 3.3　｜　涂装工坊
 Cloud Yi 3.3  ·  Paint Studio
 
@@ -22,4 +23,3 @@ http://127.0.0.1:37833/
 
 共享库只在本机开放，不会自动上传。最多 100 张，单张不超过 24 MB。请勿将这个测试服务直接开放到公网。模板按模型表面朝向分区，部分零件共用投影，跨区图案需要手动对齐。玻璃、独立轮组和金属材质不参与绘制。可在机库中查看素材与说明。
 The gallery is local only. Nothing uploads automatically. It holds up to 100 images of 24 MB each. Keep this test service off the public internet. Templates group surfaces by orientation. Some parts share projections and artwork crossing seams needs manual alignment. Separate glass, gear and metallic materials retain their colors. See 素材与说明 for credits.
-
