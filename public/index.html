@@ -3,11 +3,22 @@
 *{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#0a2941;font:15px/1.6 "Microsoft YaHei",sans-serif}main,nav{width:min(1150px,94%);margin:auto}nav,.row,header,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap}nav{padding:20px 0}nav strong{font-size:22px;margin-right:auto}nav b{background:#123950;color:#62f0dd;padding:6px 10px;border-radius:10px}a{color:inherit;text-decoration:none;font-weight:bold}a:hover{color:#008777}header{position:relative;overflow:hidden;background:radial-gradient(ellipse at 76% 44%,#36789b,#143a55 44%,#09233c 80%);color:white;border-radius:26px;padding:60px 4%;isolation:isolate}header:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#fff2 1px,transparent 1px) 0 0/23px 23px}header img{position:absolute;width:64%;right:-1%;top:50%;transform:translateY(-50%);z-index:-1;filter:drop-shadow(0 20px 14px #041d3677)}h1{font-size:clamp(38px,4vw,61px);line-height:1.22;margin:22px 0;letter-spacing:-2px}header p{color:#c4dceb}small{font-weight:bold;color:#087565;letter-spacing:1px}header small{color:#77ecdc}.button,button{display:inline-block;border:none;border-radius:10px;padding:12px 18px;background:#73efda;color:#103449;font:inherit;font-weight:bold;cursor:pointer}header a:hover{background:white;color:#07354b}.row{margin:26px 0 14px}h2{font-size:25px;margin-right:auto}section{margin:28px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}article,details,.tools{background:white;border:1px solid #d6e2ea;padding:20px;border-radius:18px}article img{width:100%;height:155px;object-fit:contain;background:#214967;border-radius:12px}article a,details a,.tools a{color:#006c61}h3{margin:9px 0}summary{cursor:pointer;font-weight:bold}p{color:#496579}select,input{font:inherit;color:#123950;padding:10px;border:1px solid #b5cbda;border-radius:8px;max-width:100%}.tools{display:flex;gap:15px;align-items:center;flex-wrap:wrap}.tools a{margin-left:auto}footer{padding:20px 0 40px;color:#486679}#notice{background:#fff1cc;padding:10px 16px;border-radius:10px;margin-bottom:12px}
 @media(max-width:850px){header{padding:28px 22px 38vw}header img{width:100%;top:auto;bottom:0;transform:none}nav{font-size:13px;gap:10px}nav strong{font-size:18px}.tools a{margin:0}}
 header .row{max-width:380px}header .row>a:last-child{flex-basis:100%}@media(max-width:850px){header .row{gap:9px}.button{padding:10px 12px}}#mac{margin-top:18px}#upload label{display:block;font-weight:bold}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.fields input,.fields select{display:block;width:100%;margin-top:6px}#drop{background:#eff8f9;border:2px dashed #8bb6bd;border-radius:12px;padding:20px;margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}#drop input{display:block;background:white;max-width:100%;margin-top:8px}#drop label{max-width:100%}#preview{width:98px;border-radius:5px}#feedback{font-size:14px;max-width:100%;color:#12615c}#send:disabled{opacity:.55}#library .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}</style>
-<nav><strong><b>✈</b>　云端小一</strong><a href=#library>玩家涂装</a><a href=#paint>绘制模板</a><a href=#files>下载中心</a><a href="https://cloudyi-paints.siusiugggg.chatgpt.site/admin" target="_blank" rel="noopener noreferrer" style="background:#123950;color:#a1f7eb;padding:7px 14px;border-radius:9px">管理员登录</a></nav>
+<nav><strong><b>✈</b>　云端小一</strong><a href=#library>玩家涂装</a><a href=#paint>绘制模板</a><a href=#files>下载中心</a><button id=playerBtn type=button>玩家登录 / 注册</button></nav><style>
+#playerBox{border:0;border-radius:20px;width:min(410px,94vw);padding:27px;color:#123950;background:#f7fafc;box-shadow:0 20px 90px #081b3c44}
+#playerBox::backdrop{background:#071f39a6}#playerBox form{display:grid;gap:13px}#playerBox [hidden]{display:none!important}#playerBox input{display:block;width:100%;margin-top:5px}#playerBox button{margin:0}#playerBox .plain{color:#185568;background:#d8efef}#playerBox h2{margin:0}#accountMsg{color:#a63c24}#playerBtn{padding:8px 15px;overflow-wrap:anywhere}
+</style><dialog id=playerBox aria-labelledby=accountTitle><div class=row><h2 id=accountTitle>玩家登录</h2><button class=plain type=button id=closeBox aria-label="关闭">×</button></div>
+<p id=accountMsg role=status></p>
+<form id=accountForm>
+<label>玩家名<input id=playerName autocomplete=username required minlength=3 maxlength=18 placeholder="3–18 位中文、字母、数字或下划线"></label>
+<label>密码<input type=password id=playerPassword required minlength=10 maxlength=128 autocomplete=current-password placeholder="至少 10 位"></label>
+<label id=repeatLabel hidden>确认密码<input type=password id=repeatPassword autocomplete=new-password></label>
+<small>登录后用玩家名公开署名，游客也可以投稿。暂不支持找回密码，请妥善保存。</small>
+<button id=accountSend>登录</button><button type=button class=plain id=switchMode>没有账号？注册玩家</button>
+</form><button id=logout hidden>退出登录</button></dialog>
 <main><div id=notice hidden>本地预览　·　下载可用，社区投稿等待上线。</div>
 <header><div><small>MAC　+　WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a class=button href="CloudYi-Mac-3.3.zip" download>↓ Mac 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small><a href="#mac" onclick="document.getElementById('mac').open=true">Mac 安装说明 ↘</a>　·　Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
 <section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('submit').open=true;location.hash='submit'">＋ 投稿</button></div><div class=grid id=cards></div></section>
-<details id=submit><summary>分享我的涂装　·　免登录</summary>
+<details id=submit><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
 <p>选择与模板对应的机型。网站用本地模型检查模板和图案。符合条件的投稿会立即公开供玩家下载，其他作品交由站长复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
 <div class=fields>
@@ -31,6 +42,48 @@ $('notice').hidden=!!repo&&location.protocol!=='file:';
 const api='https://cloudyi-paints.siusiugggg.chatgpt.site';
 const field=$('picture'),statusBox=$('feedback'),form=$('upload'),plane=$('aircraft');
 models.forEach(([name,code])=>plane.add(new Option(name+' / '+code,code)));plane.value=new URLSearchParams(location.search).get('model')==='A380'?'A380':'B738';
+
+const playerBox=$('playerBox'),playerForm=$('accountForm'),msg=$('accountMsg'),pw=$('playerPassword');
+let register=false,player='',ticket=sessionStorage.getItem('cloudyi.player')||'';
+function showPlayer(name,token){
+ player=name;ticket=token;
+ if(token)sessionStorage.setItem('cloudyi.player',token);else sessionStorage.removeItem('cloudyi.player');
+ $('playerBtn').textContent=name?'玩家 · '+name:'玩家登录 / 注册';
+ $('author').readOnly=!!name;$('author').value=name;
+ $('memberStatus').textContent=name?'已登录，将以「'+name+'」署名':'游客可直接投稿，也可先登录';
+ playerForm.hidden=!!name;$('logout').hidden=!name;
+}
+function mode(reg){
+ register=reg;msg.textContent='';
+ $('accountTitle').textContent=player?'我的账号':reg?'注册玩家':'玩家登录';
+ $('repeatLabel').hidden=!reg;$('repeatPassword').required=reg;
+ pw.autocomplete=reg?'new-password':'current-password';
+ $('accountSend').textContent=reg?'注册并登录':'登录';
+ $('switchMode').textContent=reg?'已有账号？去登录':'没有账号？注册玩家';
+}
+$('playerBtn').onclick=()=>{mode(false);if(player)msg.textContent='当前玩家 · '+player;playerBox.showModal()};
+$('closeBox').onclick=()=>playerBox.close();playerBox.onclose=()=>playerForm.reset();
+$('switchMode').onclick=()=>mode(!register);
+async function account(action,data={}){
+ const res=await fetch(api+'/account/'+action,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json',...(ticket?{'X-Player':ticket}:{})},body:JSON.stringify(data)});
+ const result=await res.json();if(!res.ok)throw Error(result.message||'请求失败');return result
+}
+playerForm.onsubmit=async e=>{
+ e.preventDefault();const name=$('playerName').value.trim().toLowerCase(),secret=pw.value,isReg=register;
+ if(!/^[a-z0-9_一-鿿]{3,18}$/.test(name)||/管理员|站长|官方|admin|moderator|云端小一/.test(name)){msg.textContent='请换一个有效的玩家名';return}
+ if(isReg&&secret!==$('repeatPassword').value){msg.textContent='两次密码不一致';return}
+ msg.textContent='正在处理…';$('accountSend').disabled=$('switchMode').disabled=true;
+ try{
+ const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveBits']);
+ const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('CloudYi-v1:'+name),iterations:600000,hash:'SHA-256'},k,256);
+ const proof=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+ const result=await account(isReg?'register':'login',{name,proof});
+ showPlayer(result.name,result.token);playerBox.close()
+ }catch(err){msg.textContent=err.message}finally{$('accountSend').disabled=$('switchMode').disabled=false}
+};
+$('logout').onclick=async()=>{try{await account('logout');showPlayer('','');playerBox.close()}catch{msg.textContent='退出失败，请重试'}};
+if(ticket){$('playerBtn').disabled=true;account('me').then(v=>showPlayer(v.name,ticket)).catch(()=>showPlayer('','')).finally(()=>$('playerBtn').disabled=false)}
+
 let ready,round=0;
 async function check(file){
  const task=++round;ready=null;$('preview').hidden=true;statusBox.textContent='读取中…';
@@ -55,9 +108,9 @@ form.onsubmit=async e=>{
  const params=new URLSearchParams({code:plane.value,title:$('design').value.trim(),author:$('author').value.trim(),rights:'yes',review:'auto'});
  $('send').disabled=true;statusBox.textContent='正在上传，请稍候…';
  try{
- const r=await fetch(api+'/submit?'+params,{method:'POST',body:ready,credentials:'omit'}),out=await r.json();
+ const r=await fetch(api+'/submit?'+params,{method:'POST',body:ready,headers:ticket?{'X-Player':ticket}:{},credentials:'omit'}),out=await r.json();
  if(!r.ok||!out.ok){statusBox.textContent=out.message||'提交失败，请稍后再试。';return}
- form.reset();ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交，等待站长复核。编号 '+out.key.slice(6,14);if(out.live){$('q').value='';await community()}
+ form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交，等待站长复核。编号 '+out.key.slice(6,14);if(out.live){$('q').value='';await community()}
  }catch{statusBox.textContent='未能确认上传结果，请稍后重试。'}finally{$('send').disabled=false}
 };
 if(location.hash==='#submit')$('submit').open=true;
@@ -71,7 +124,7 @@ const originals=paints.slice();let latest=0;async function community(){const seq
  const items=await (await fetch(api+'/list',{cache:'no-store',credentials:'omit'})).json();
  if(seq!==latest)return;paints.splice(0,paints.length,...originals);for(const x of items){
   if(!models.some(m=>m[1]===x.code)||!/^live\/[a-f0-9-]{36}\.png$/.test(x.key))continue;
-  const url=api+'/'+x.key;paints.push([x.code,decodeURIComponent(x.title),decodeURIComponent(x.author),url,url])
+  const url=api+'/'+x.key;paints.push([x.code,decodeURIComponent(x.title),decodeURIComponent(x.author)+(x.member?' · 注册玩家':' · 游客或早期投稿'),url,url])
  }
  $('q').oninput();
  }catch{const hint=document.createElement('p');hint.textContent='玩家作品暂时无法加载，稍后请刷新。';$('library').append(hint)}
