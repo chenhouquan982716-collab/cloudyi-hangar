@@ -1,8 +1,8 @@
 ﻿云端小一　·　社区投稿
 Cloud Yi community submissions
 
-官网选择「投稿」，选机型、填作品名并上传 2048 × 3072 PNG。无需账号，可匿名。审核通过后图片、作品名与署名才会公开。请只分享有权公开的作品。
-Select 投稿 on the site, choose an aircraft, enter a title and upload a 2048 × 3072 PNG. No account is required. Attribution is optional. The image, title and credit are published only after approval. Only share work you have permission to publish.
+官网选择「投稿」，选机型、填作品名并上传 2048 × 3072 PNG。无需账号，可匿名。投稿由本地模型初筛，通过后立即公开，未通过的由管理员复核。审核通过后图片、作品名与署名才会公开。请只分享有权公开的作品。
+Select 投稿 on the site, choose an aircraft, enter a title and upload a 2048 × 3072 PNG. No account is required. Attribution is optional. Eligible submissions are automatically published, others go to manual review. The image, title and credit are published only after approval. Only share work you have permission to publish.
 
 云端小一 3.3　｜　涂装工坊
 Cloud Yi 3.3  ·  Paint Studio
