@@ -1,0 +1,32 @@
+name: Mac 3.3
+on:
+  push:
+    paths: ['mac/**', '.github/workflows/mac.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile, package and test
+        run: |
+          set -euo pipefail
+          python3 mac/prepare.py
+          for cpu in arm64 x86_64; do
+            xcrun swiftc -swift-version 5 -target "$cpu-apple-macos13.0" -O mac/main.swift -o "$cpu"
+          done
+          lipo -create arm64 x86_64 -output CloudYi.app/Contents/MacOS/CloudYi
+          lipo -info CloudYi.app/Contents/MacOS/CloudYi
+          codesign --force --sign - CloudYi.app
+          codesign --verify --deep --strict CloudYi.app
+          CloudYi.app/Contents/MacOS/CloudYi --check
+          ditto -c -k --keepParent CloudYi.app CloudYi-Mac-3.3.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloudYi-Mac
+          path: CloudYi-Mac-3.3.zip
+          retention-days: 3
