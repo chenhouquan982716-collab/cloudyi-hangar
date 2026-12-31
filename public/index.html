@@ -36,7 +36,7 @@ body.inCommunity #playerBox,body.inCommunity header,body.inCommunity #paint,body
 <header><div><small>WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small>Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
 <div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
 <details id=uploadPanel><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
-<p>选择与模板对应的机型。网站用本地模型检查模板和图案。符合条件的投稿会立即公开供玩家下载，其他作品交由站长复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
+<p>选择与模板对应的机型。本地模型检查模板和图案。启用微软 Azure 后，作品名和缩小的涂装图会发送给微软检查。只有两项都通过且开启自动发布时才会上架。其余投稿由站长每周复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
 <div class=fields>
 <label>机型<select id=aircraft required></select></label>
@@ -125,12 +125,12 @@ $('drop').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length===1){fiel
 form.onsubmit=async e=>{
  e.preventDefault();
  if(!ready){statusBox.textContent='请先选择并检查图片尺寸。';return}
- const params=new URLSearchParams({code:plane.value,title:$('design').value.trim(),author:$('author').value.trim(),rights:'yes',review:'auto'});
+ const params=new URLSearchParams({code:plane.value,title:$('design').value.trim(),author:$('author').value.trim(),rights:'yes',review:'azure'});
  $('send').disabled=true;statusBox.textContent='正在上传，请稍候…';
  try{
  const r=await fetch(api+'/submit?'+params,{method:'POST',body:ready,headers:ticket?{'X-Player':ticket}:{},credentials:'omit'}),out=await r.json();
  if(!r.ok||!out.ok){statusBox.textContent=out.message||'提交失败，请稍后再试。';if(out.receipt)receipt(params.get('code')+' · '+statusBox.textContent);return}
- form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交 · '+({pattern:'图案较复杂，已转人工复核',paused:'站长已开启全人工审核',layout:'模板需要人工复核',previous:'需再次人工确认'}[out.reason]||'等待站长复核')+'。编号 '+out.key.slice(6,14);if(out.live)statusBox.textContent+=' 编号 '+(out.receipt||out.key.split('/')[1].slice(0,8));receipt(params.get('code')+' · '+statusBox.textContent);if(out.live){$('q').value='';lastList=null;await community()}
+ form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交 · '+({flagged:'需人工复核',unverified:'进入每周人工复核',pattern:'图案较复杂，已转人工复核',paused:'站长已开启全人工审核',layout:'模板需要人工复核',previous:'需再次人工确认'}[out.reason]||'等待站长每周复核')+'。编号 '+out.key.slice(6,14);if(out.live)statusBox.textContent+=' 编号 '+(out.receipt||out.key.split('/')[1].slice(0,8));receipt(params.get('code')+' · '+statusBox.textContent);if(out.live){$('q').value='';lastList=null;await community()}
  }catch{statusBox.textContent='未收到服务器回执，无法确认是否已提交。请检查网络后使用同一文件重试，重复图片不会新增投稿。'}finally{$('send').disabled=false}
 };
 function routeCommunity(){
