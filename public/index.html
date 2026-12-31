@@ -4,18 +4,35 @@
 @media(max-width:850px){header{padding:28px 22px 38vw}header img{width:100%;top:auto;bottom:0;transform:none}nav{font-size:13px;gap:10px}nav strong{font-size:18px}.tools a{margin:0}}
 header .row{max-width:380px}@media(max-width:850px){header .row{gap:9px}.button{padding:10px 12px}}#upload label{display:block;font-weight:bold}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.fields input,.fields select{display:block;width:100%;margin-top:6px}#drop{background:#eff8f9;border:2px dashed #8bb6bd;border-radius:12px;padding:20px;margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}#drop input{display:block;background:white;max-width:100%;margin-top:8px}#drop label{max-width:100%}#preview{width:98px;border-radius:5px}#feedback{font-size:14px;max-width:100%;color:#12615c}#send:disabled{opacity:.55}#library .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}</style>
 <nav><strong><b>✈</b>　云端小一</strong><a href="https://cloudyi-hangar.onrender.com/#submit" id=communityLink>社区 ↗</a><a href=#paint>绘制模板</a><a href=#files>下载中心</a><button id=playerBtn type=button>玩家登录 / 注册</button></nav><style>
-#playerBox{border:0;border-radius:20px;width:min(410px,94vw);padding:27px;color:#123950;background:#f7fafc;box-shadow:0 20px 90px #081b3c44}
-#playerBox::backdrop{background:#071f39a6}#playerBox form{display:grid;gap:13px}#playerBox [hidden]{display:none!important}#playerBox input{display:block;width:100%;margin-top:5px}#playerBox button{margin:0}#playerBox .plain{color:#185568;background:#d8efef}#playerBox h2{margin:0}#accountMsg{color:#a63c24}#playerBtn{padding:8px 15px;overflow-wrap:anywhere}
-</style><dialog id=playerBox aria-labelledby=accountTitle><div class=row><h2 id=accountTitle>玩家登录</h2><button class=plain type=button id=closeBox aria-label="关闭">×</button></div>
-<p id=accountMsg role=status></p>
+#communityLink{padding:9px 18px;border-radius:10px;background:#123950;color:#9ff7e9}
+#playerBox{background:#fff;border:1px solid #cfdee8;border-radius:18px;padding:20px 24px;margin:0 0 18px}
+#playerBox h2{font-size:19px;margin:0}
+#playerBox [hidden]{display:none!important}
+#playerBox form{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+#playerBox label{font-weight:600;flex:1 1 184px;min-width:0}
+#playerBox input{display:block;width:100%;margin-top:4px;font-weight:400}
+#playerBox button{min-height:46px}
+#switchMode{background:#e7f3f5;color:#12596a}
+#accountMsg{color:#9c442f;margin:8px 0 0}
+#accountMsg:empty{display:none}
+#accountForm small{flex:1 0 100%;font-size:12px;color:#546d7e;letter-spacing:0;font-weight:400}
+#playerBox:has(#accountForm[hidden]){display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#logout{margin-left:auto}
+#playerBtn{display:none}
+body.inCommunity #playerBtn{display:inline-block}
+body.inCommunity #playerBox,body.inCommunity header,body.inCommunity #paint,body.inCommunity #files{display:none}
+@media(max-width:720px){#playerBox{padding:15px}#playerBox label{flex-basis:100%}#playerBox button{flex:1 1 auto;padding:10px}nav strong{flex-basis:100%}nav{padding:14px 0}}
+</style><main><div id=notice hidden>本地预览</div>
+<section id=playerBox aria-labelledby=accountTitle>
+<h2 id=accountTitle>玩家登录</h2>
 <form id=accountForm>
-<label>玩家名<input id=playerName autocomplete=username required minlength=3 maxlength=18 placeholder="3–18 位中文、字母、数字或下划线"></label>
+<label>玩家名<input id=playerName autocomplete=username required minlength=3 maxlength=18 placeholder="输入玩家名"></label>
 <label>密码<input type=password id=playerPassword required minlength=10 maxlength=128 autocomplete=current-password placeholder="至少 10 位"></label>
-<label id=repeatLabel hidden>确认密码<input type=password id=repeatPassword autocomplete=new-password></label>
-<small>登录后用玩家名公开署名，游客也可以投稿。暂不支持找回密码，请妥善保存。</small>
-<button id=accountSend>登录</button><button type=button class=plain id=switchMode>没有账号？注册玩家</button>
-</form><button id=logout hidden>退出登录</button></dialog>
-<main><div id=notice hidden>本地预览　·　下载可用，社区投稿等待上线。</div>
+<label id=repeatLabel hidden>确认密码<input type=password id=repeatPassword autocomplete=new-password placeholder="再次输入密码"></label>
+<button id=accountSend>登录</button><button type=button id=switchMode>注册玩家</button>
+<small id=loginHint>游客也可以浏览社区和投稿。登录后投稿将使用玩家名署名。</small>
+</form><a id=memberUpload hidden href="#submit">用当前账号投稿 ↗</a><button id=logout hidden>退出登录</button>
+<p id=accountMsg role=status></p></section>
 <header><div><small>WINDOWS　 /　 3D 飞机桌宠　 V3.3</small><h1>让喜欢的飞机<br>飞上你的桌面</h1><p>41 款模型，支持自绘涂装与起降动画。</p><div class=row><a class=button href="CloudYi-3.3.zip" download>↓ Windows 3.3</a><a href=fly.html>浏览器试玩 ↗</a></div><small>Windows 解压后运行 EXE</small></div><img src=jet.png alt="南航 737-800"></header>
 <div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
 <details id=uploadPanel><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
@@ -48,18 +65,18 @@ function showPlayer(name,token){
  $('playerBtn').textContent=name?'玩家 · '+name:'玩家登录 / 注册';
  $('author').readOnly=!!name;$('author').value=name;
  $('memberStatus').textContent=name?'已登录，将以「'+name+'」署名':'游客可直接投稿，也可先登录';
- playerForm.hidden=!!name;$('logout').hidden=!name;
+ playerForm.reset();playerForm.hidden=!!name;$('logout').hidden=!name;$('memberUpload').hidden=!name;mode(false);
 }
 function mode(reg){
  register=reg;msg.textContent='';
- $('accountTitle').textContent=player?'我的账号':reg?'注册玩家':'玩家登录';
+ $('accountTitle').textContent=player?'已登录 · '+player:reg?'注册玩家':'玩家登录';
  $('repeatLabel').hidden=!reg;$('repeatPassword').required=reg;
  pw.autocomplete=reg?'new-password':'current-password';
  $('accountSend').textContent=reg?'注册并登录':'登录';
- $('switchMode').textContent=reg?'已有账号？去登录':'没有账号？注册玩家';
+ $('switchMode').textContent=reg?'返回登录':'注册玩家';
+ $('loginHint').textContent=reg?'玩家名为 3–18 位中文、字母、数字或下划线。暂不支持找回密码，请妥善保存。':'游客也可以浏览社区和投稿。登录后投稿将使用玩家名署名。';
 }
-$('playerBtn').onclick=()=>{mode(false);if(player)msg.textContent='当前玩家 · '+player;playerBox.showModal()};
-$('closeBox').onclick=()=>playerBox.close();playerBox.onclose=()=>playerForm.reset();
+$('playerBtn').onclick=()=>{location.hash='playerBox';requestAnimationFrame(()=>{if(!player)$('playerName').focus()})};
 $('switchMode').onclick=()=>mode(!register);
 async function account(action,data={}){
  const res=await fetch(api+'/account/'+action,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json',...(ticket?{'X-Player':ticket}:{})},body:JSON.stringify(data)});
@@ -75,10 +92,10 @@ playerForm.onsubmit=async e=>{
  const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('CloudYi-v1:'+name),iterations:600000,hash:'SHA-256'},k,256);
  const proof=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
  const result=await account(isReg?'register':'login',{name,proof});
- showPlayer(result.name,result.token);playerBox.close()
+ showPlayer(result.name,result.token)
  }catch(err){msg.textContent=err.message}finally{$('accountSend').disabled=$('switchMode').disabled=false}
 };
-$('logout').onclick=async()=>{try{await account('logout');showPlayer('','');playerBox.close()}catch{msg.textContent='退出失败，请重试'}};
+$('logout').onclick=async()=>{try{await account('logout');showPlayer('','')}catch{msg.textContent='退出失败，请重试'}};
 if(ticket){$('playerBtn').disabled=true;account('me').then(v=>showPlayer(v.name,ticket)).catch(()=>showPlayer('','')).finally(()=>$('playerBtn').disabled=false)}
 
 let ready,round=0;
@@ -118,7 +135,8 @@ form.onsubmit=async e=>{
 };
 function routeCommunity(){
  const open=['#submit','#library'].includes(location.hash);
- $('submit').hidden=!open;
+ document.body.classList.toggle('inCommunity',open);$('submit').hidden=!open;
+ if(!open&&location.hash==='#playerBox')requestAnimationFrame(()=>playerBox.scrollIntoView());
  if(open){
  $('uploadPanel').open=location.hash==='#submit';
  requestAnimationFrame(()=>$('submit').scrollIntoView({block:'start'}))
@@ -152,7 +170,7 @@ async function community(){
  }catch{if(seq===latest)notice.textContent='同步失败，请点击刷新重试。'}
 }
 $('refreshGallery').onclick=()=>{lastList=null;community()};
-const visibleRefresh=()=>{if(!document.hidden)community()};
+const visibleRefresh=()=>{if(!document.hidden&&!$('submit').hidden)community()};
 setInterval(visibleRefresh,25000);document.addEventListener('visibilitychange',visibleRefresh);window.addEventListener('pageshow',e=>{if(e.persisted)visibleRefresh()});
-community();
+window.addEventListener('hashchange',visibleRefresh);visibleRefresh();
 </script></html>
