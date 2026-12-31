@@ -1,0 +1,25 @@
+﻿云端小一　·　社区投稿
+Cloud Yi community submissions
+
+在下载站选择「投稿」，用 GitHub 账号提交你有权公开的作品。投稿图片、文字和账号名会公开显示。审核通过后，管理员会把作品加入涂装库。下方的本机共享库仅供离线测试。
+Select 投稿 on the site and use GitHub to submit work you have permission to publish. Images, text and your account name will be public. Approved works are added to the gallery by the maintainer. The local gallery below is for offline testing only.
+云端小一 3.3　｜　涂装工坊
+Cloud Yi 3.3  ·  Paint Studio
+
+1　双击「云端小一-3.3.exe」，选择机型，点击「导出模板」。也可以直接打开「涂装模板」中的对应文件。机型代码显示在机库左下角，例如 737-800 对应 B738.png。
+Open the EXE, choose an aircraft and click 导出模板 to export. Alternatively, use the matching PNG in 涂装模板. The code appears at the lower left of the hangar. For example, use B738.png for the 737-800.
+
+2　用画图、Photoshop 或其他绘图软件打开。保留 2048 × 3072 的画布，在白色区域绘制。左右侧的文字均正常书写。图案沿白色边界向外多画约 6 像素，避免白边。另存为 PNG，不要覆盖原模板。
+Open the image in a paint editor. Keep the canvas at 2048 × 3072, paint the white areas, and write text normally on both sides. Extend colors about 6 pixels past the edges. Save a new PNG, keeping the original intact.
+
+3　在相同机型上点击「导入试穿」，确认后点击「开始飞行」。每款机型保留一张当前涂装，导入其他作品会替换本机副本。请单独保存自己的作品。恢复白机只删除本机副本。
+Choose the same model, click 导入试穿, confirm and click 开始飞行. The app keeps one active design per model. Keep your own originals. 恢复白机 removes the app's copy only.
+%LOCALAPPDATA%\CloudG\Paint33
+
+4　本机测试需 Node.js 18 或以上。双击「共享库」里的「启动共享库.cmd」，浏览器会自动打开。也可在机库点击「本机共享库」切到当前机型。上传后可下载，再用「导入试穿」。关闭命令窗口即可停止，已上传的图保存在共享库/gallery。
+Local testing needs Node.js 18 or later. Double-click 启动共享库.cmd inside 共享库 to open the gallery. 本机共享库 in the app opens the current model. Download designs and import them in the app. Close the command window to stop the service. Images remain in 共享库/gallery.
+http://127.0.0.1:37833/
+
+共享库只在本机开放，不会自动上传。最多 100 张，单张不超过 24 MB。请勿将这个测试服务直接开放到公网。模板按模型表面朝向分区，部分零件共用投影，跨区图案需要手动对齐。玻璃、独立轮组和金属材质不参与绘制。可在机库中查看素材与说明。
+The gallery is local only. Nothing uploads automatically. It holds up to 100 images of 24 MB each. Keep this test service off the public internet. Templates group surfaces by orientation. Some parts share projections and artwork crossing seams needs manual alignment. Separate glass, gear and metallic materials retain their colors. See 素材与说明 for credits.
+
