@@ -22,6 +22,7 @@ func helicopter(_ t:Double)->(Double,Double,Double){
  func r(_ a:Double,_ b:Double)->Double{ramp(t,a,b)}
  return (0.12+0.76*(r(15,28)-r(32,45)),0.74*(r(4,12)-r(48,56)),r(28,32)-r(56,60))
 }
+let gearShift:[[Double]]=[[0.48,0.18],[0.6,0.13],[0.27,0.76],[0.61,0.34],[1.05,0.27],[1.12,0.36],[0.639,0.28],[1.37,0.39],[1.08,0.52],[1.04,0.21],[0,0],[0,0],[0.36,0.16],[0.2,0.34],[0.166,0.28],[0.54,0.36],[0,0.61],[1.02,0.32],[1.2,0.2],[0.56,0.53],[0.81,0.65],[0.5,0.43],[0.77,0.47],[0.9,0.48],[1.03,0.57],[1.19,0],[0.94,0.45],[1.04,0.26],[0.62,0.54],[0.82,0.26],[0.29,0.3],[0.82,0.47],[0.72,0.54],[0.74,0],[0.42,0],[0.72,0.2],[0.87,0.43],[0,0],[0,0],[0,0],[0.74,0.17]]
 final class Jet {
  let rotor=SCNNode(),rope=SCNNode()
  func special(_ t:Double,_ flying:Bool){
@@ -73,11 +74,12 @@ final class Jet {
  for j in 0..<(vals.count/8){
  let r=Array(vals[(8*j)..<(8*j+8)])
  let hinge=SCNNode(),parts=SCNNode()
- hinge.position=SCNVector3(CGFloat(r[0]),CGFloat(r[1]),CGFloat(r[2]))
+ let advance=CGFloat(gearShift[i][j==0 ? 0 : 1])
+ hinge.position=SCNVector3(CGFloat(r[0])+advance,CGFloat(r[1]),CGFloat(r[2]))
  parts.position=SCNVector3(-CGFloat(r[0]),-CGFloat(r[1]),-CGFloat(r[2]))
  body.addChildNode(hinge);hinge.addChildNode(parts);legs.append((hinge,r))
  for l in 0...2{attach(k+"g"+String(j)+"_"+String(l),parts,[0x19232d,0xe2ebf3,0x68788c][l])}
- if j==([9,10,17,18].contains(i) ? 3:2){hub=SCNVector3(CGFloat(r[0]),CGFloat(r[4]+0.32*(r[1]-r[4])),CGFloat(r[2]));span=Double(max(r[6]*(r[7]*2.5+6),(r[1]-r[4]+r[6])*2.75))}
+ if j==([9,10,17,18].contains(i) ? 3:2){hub=SCNVector3(CGFloat(r[0])+advance,CGFloat(r[4]+0.32*(r[1]-r[4])),CGFloat(r[2]));span=Double(max(r[6]*(r[7]*2.5+6),(r[1]-r[4]+r[6])*2.75))}
  }}
  }
  func pose(_ y:Double,_ b:Double,_ p:Double,_ gear:Double,_ mode:Int,_ zoom:Double,_ ratio:Double){
