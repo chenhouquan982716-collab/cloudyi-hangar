@@ -85,7 +85,10 @@ header>div{max-width:100%}
 </div>
 <div id=drop><img id=preview hidden alt="投稿预览"><label>选择 PNG 或拖到这里<input type=file id=picture accept="image/png,.png" required></label><small>2048 × 3072 像素　·　最大 24 MB</small></div>
 <label><input type=checkbox id=permit required> 我有权公开分享此作品，并同意审核通过后立即公开供其他玩家下载。</label>
-<div class=row><button type=submit id=send>提交审核</button><strong role=status id=feedback></strong></div><p id=lastReceipt hidden></p><p id=backupLink hidden>如果浏览器限制跨站连接，可<a href="https://cloudyi-paints.siusiugggg.chatgpt.site/players#submit" target="_blank" rel="noopener">打开投稿服务器页面</a>。请先查询回执，确认未收到后再重传。</p></form></details></div>
+<div class=row><button type=submit id=send>提交审核</button><strong role=status id=feedback></strong></div><p id=lastReceipt hidden></p><div id="parcel" style="background:#f0f7f8;border:1px solid #bdd9de;border-radius:14px;padding:14px;margin:12px 0"><b>网络不通？可以离线交稿</b>
+<p>填好上方信息并确认授权，保存投稿包。把文件发给站长，或在能联网的设备上导入后提交审核。保存文件不会自动发布。</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="exportPost">保存投稿包</button><button type="button" id="openPost">导入投稿包</button><button type="button" id="sharePost" hidden>分享文件</button></div>
+<input type="file" hidden accept=".cyi,application/octet-stream" id="parcelFile"><p role="status" id="parcelMsg"></p></div><p id=backupLink hidden>收不到回执时，请先保存下方投稿包。</p></form></details></div>
 <section id=paint><h2>绘制模板</h2><div class=tools><select id=model aria-label="选择机型"></select><a id=one download>下载所选 PNG ↓</a><a href=templates.zip download>全部 41 张模板 ↓</a></div><p>在白色区域绘制并另存为 PNG，打开桌宠选择同一机型，点击「导入试穿」。</p></section>
 
 <section id=files><h2>下载中心</h2><div class=grid id=filesgrid></div></section>
@@ -145,13 +148,14 @@ function receipt(text){
 }
 receipt();
 form.addEventListener('invalid',ev=>{statusBox.textContent='尚未提交 · '+({picture:'请选择涂装 PNG',permit:'请确认授权后再提交',design:'请填写作品名'}[ev.target.id]||'请检查表单')},true);
+async function decodeImage(file){const image=new Image(),url=URL.createObjectURL(file);image.src=url;try{await image.decode();image.close=()=>{};return image}finally{URL.revokeObjectURL(url)}}
 async function check(file){
  const task=++round;ready=null;$('preview').hidden=true;statusBox.textContent='读取中…';
  try{
  if(!file||file.size>24*1024*1024)throw Error('请选择不超过 24 MB 的 PNG。');
  const h=new DataView(await file.slice(0,24).arrayBuffer());
  if(h.byteLength!==24||h.getUint32(0)!==0x89504e47||h.getUint32(16)!==2048||h.getUint32(20)!==3072)throw Error('请使用 2048 × 3072 的 PNG 模板。');
- const img=await createImageBitmap(file),c=document.createElement('canvas');c.width=2048;c.height=3072;c.getContext('2d').drawImage(img,0,0);img.close();
+ const img=typeof createImageBitmap==='function'?await createImageBitmap(file):await decodeImage(file),c=document.createElement('canvas');c.width=2048;c.height=3072;c.getContext('2d').drawImage(img,0,0);img.close();
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=1;
  if(!blob||blob.size>24*1024*1024)throw Error('图片编码后过大，请减少图层细节。');
  if(task!==round)return;
@@ -159,9 +163,44 @@ async function check(file){
  $('preview').src=URL.createObjectURL(blob);$('preview').hidden=false;ready=blob;statusBox.textContent='尺寸正确，尚未上传。请填写作品名、确认授权并点击「提交审核」。'
  }catch(e){if(task===round)statusBox.textContent=e.message}
 }
-field.onchange=()=>check(field.files[0]);
+field.onchange=()=>{field.required=true;check(field.files[0])};
 $('drop').ondragover=e=>e.preventDefault();
 $('drop').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length===1){field.files=e.dataTransfer.files;check(field.files[0])}};
+const msgPost=$('parcelMsg'),openPost=$('parcelFile');
+function postFile(){
+ if(!ready||!$('permit').checked||!$('design').value.trim()){msgPost.textContent='请先选择涂装 PNG、填写作品名并确认授权。';return}
+ const metadata=JSON.stringify({v:1,code:plane.value,title:$('design').value.trim(),author:$('author').value.trim(),rights:true});
+ const meta=new TextEncoder().encode(metadata);
+ const head=new Uint8Array([67,89,73,49,0,0,0,0]);new DataView(head.buffer).setUint32(4,meta.length);
+ return new File([head,meta,ready],plane.value+'-投稿.cyi',{type:'application/octet-stream'})
+}
+$('exportPost').onclick=()=>{
+ const f=postFile();if(!f)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ msgPost.textContent='已请求保存 '+f.name+'。请在下载或「文件」中确认。尚未提交到服务器。'
+};
+if(navigator.canShare&&navigator.share)$('sharePost').hidden=false;
+$('sharePost').onclick=async()=>{
+ const f=postFile();if(!f)return;
+ try{if(!navigator.canShare({files:[f]}))throw Error();await navigator.share({files:[f],title:'云端小一投稿'});msgPost.textContent='已调用系统分享，请联系接收人确认。'}catch(e){if(e.name!=='AbortError')msgPost.textContent='此设备不支持分享这种文件，请先保存投稿包再发送。'}
+};
+$('openPost').onclick=()=>openPost.click();
+openPost.onchange=async()=>{
+ const f=openPost.files[0];if(!f)return;openPost.value='';
+ try{
+ if(f.size<80||f.size>24*1024*1024+2056)throw Error();
+ const h=new DataView(await f.slice(0,8).arrayBuffer()),n=h.getUint32(4);
+ if(h.getUint32(0)!==0x43594931||n<2||n>2048||n+8>=f.size)throw Error();
+ const m=JSON.parse(await f.slice(8,n+8).text());
+ if(m.v!==1||!m.rights||!models.some(x=>x[1]===m.code)||typeof m.title!=='string'||!m.title.trim()||m.title.length>42||typeof m.author!=='string'||m.author.length>24||/[<>\x00-\x1f]/.test(m.author+m.title))throw Error();
+ const img=new File([f.slice(n+8)],m.code+'.png',{type:'image/png'});
+ field.value='';field.required=false;
+ await check(img);if(!ready){field.required=true;throw Error()}
+ plane.value=m.code;$('design').value=m.title;$('permit').checked=false;
+ if(!player)$('author').value=m.author;
+ msgPost.textContent='已导入「'+m.title+'」，原署名 '+(m.author||'匿名玩家')+'。'+(player?'当前登录会使用账号名，请先退出以保留原署名。':'')+'请核对授权再点「提交审核」。';
+ }catch{msgPost.textContent='无法导入，请使用云端小一导出的完整 .cyi 文件。'}
+};
 const lastKey='yi.pending.v2';
 const checkBtn=document.createElement('button');
 checkBtn.type='button';checkBtn.textContent='查询上次回执';checkBtn.hidden=true;
@@ -176,7 +215,7 @@ async function apiCall(url,options={},ms=10000){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
  try{const r=await fetch(api+url,{credentials:'omit',cache:'no-store',...options,signal:ctrl.signal});
  if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error('HTTP '+r.status);
- const o=await r.json();if(!r.ok&&!o.message)throw Error('HTTP '+r.status);return o
+ const o=await r.json();if(r.status>=500||(!r.ok&&!o.message))throw Error('HTTP '+r.status);return o
  }finally{clearTimeout(timer)}
 }
 function showResult(item,out,reset=false){
@@ -188,7 +227,7 @@ function showResult(item,out,reset=false){
  $('backupLink').hidden=true;const msg=out.ok?(out.state==='archive'||out.state==='deleted'?'作品已归档或移除':out.live?'已发布，可在社区查看':'已收到，等待审核')+' · 编号 '+id:(out.message+(id&&!out.message.includes(id)?' · 查询号 '+id:''));
  statusBox.textContent=msg;receipt(item.code+' · '+msg);
  if(pending?.cid===item.cid)savePending(null);
- if(out.ok&&reset){form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true}
+ if(out.ok&&reset){field.required=true;msgPost.textContent='';form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true}
  if(out.live&&typeof community==='function'){lastList=null;community().catch(()=>{})}
  return true
 }
