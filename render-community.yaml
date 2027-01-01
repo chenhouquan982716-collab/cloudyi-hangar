@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cloudyi-community
+    runtime: node
+    plan: free
+    buildCommand: node --check ingress.cjs
+    startCommand: node ingress.cjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
