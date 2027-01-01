@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>云端小一 · 机场工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(940px,93%);background:#edf3f6;color:#133550;font:16px/1.65 system-ui,sans-serif}nav,section,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0}nav strong{font-size:20px}a{color:#036859;text-decoration:none;font-weight:650}article{overflow:hidden;background:linear-gradient(#205680,#94cced 78%,#799586 78%);border-radius:20px;color:white;position:relative}h1{margin:0;font-size:clamp(22px,4vw,32px)}small{color:#bdffef;font-size:13px}header{padding:22px}canvas{display:block;width:100%;height:auto}form{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;background:white;padding:22px;border-radius:18px}label{min-width:0;font-size:14px;font-weight:bold}input,select,button,.btn{display:block;width:100%;height:46px;border-radius:10px;background:white;color:#163852;padding:0 12px;font:inherit;font-size:16px;border:1px solid #bccfdc;margin-top:6px}button,.btn{width:auto;padding:10px 18px;background:#103751;color:white;border:0;cursor:pointer;font-weight:bold;margin:0}button:first-child{background:#8ef0d9;color:#0b4545}input[type=color]{padding:4px}p{color:#4d687b}#status{color:#006452;min-height:24px}@media(max-width:610px){form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px}section{gap:8px}button,.btn{padding:10px;font-size:14px}header{padding:16px 16px 5px}nav{margin:13px 0}nav strong{font-size:17px}}
+</style>
+<nav><strong>✈　云端小一　3.5</strong><a href="./">返回首页</a></nav>
+<article><header><small>机场工坊　/　侧视预览</small><h1 id="title">横平机场</h1></header><canvas id="view" width="1100" height="241"></canvas></article>
+<section><button id="test">从这里试飞 ↗</button><button id="save">导出 .ysk</button><button id="open">打开 .ysk</button><input type="file" id="file" accept=".ysk" style="display:none"></section>
+<form id="field" onsubmit="return false">
+<label>机场名称<input id="airportName" maxlength="16" value="横平机场"></label><label>机场代号<input id="code" maxlength="4" value="HPA"></label><label>航站楼玻璃<input type="color" id="tint" value="#4387aa"></label>
+<label>航站楼分区<input type="number" id="bays" min="3" max="9" value="7"></label><label>塔台位置<select id="side"><option value="0">左侧</option><option value="1">右侧</option></select></label><label>跑道编号<input type="number" id="rwy" min="1" max="36" value="9"></label></form>
+<p role="status" id="status">输入 3 至 4 位字母或数字作为机场代号，跑道编号为 01 至 36。</p>
+<h2>把机场放到桌面上</h2><p>完整解压 Windows 3.5，将下载的 .ysk 文件放到程序旁的 <b>community</b> 文件夹，回机库重新起飞。一个机场会自动加载，多个机场可以选。只在浏览器中试飞时，直接点「从这里试飞」即可。文件在本机读取。</p>
+<footer><a href="Hengping.ysk" download>下载横平机场 ↓</a><a href="CloudYi-3.5.zip" download>下载 Windows 3.5 ↓</a></footer>
+<script>
+function parseField(s){
+ const v=s.trim().split('|');
+ if(v.length!==7||v[0]!=='YSK1'||!/^[\u4e00-\u9fffA-Za-z0-9 -]{1,16}$/.test(v[1])||!v[1].trim()||!/^[A-Z0-9]{3,4}$/.test(v[2])||!/^#[0-9a-f]{6}$/i.test(v[3])||!/^[3-9]$/.test(v[4])||!/^[01]$/.test(v[5])||!/^(0[1-9]|[12][0-9]|3[0-6])$/.test(v[6]))throw Error('机场参数无效，请检查名称、代号和跑道编号。');
+ return v
+}
+function paintAirport(ctx,w,y,v){
+ const [,name,code,tint,num,side,runway]=v;
+ ctx.save();ctx.translate(0,y);const unit=Math.min(1.8,w/700);ctx.scale(unit,unit);
+ let width=w/unit,span=190+42*Number(num),x=(width-span)*.5;
+ function box(a,b,c,d,col){ctx.fillStyle=col;ctx.fillRect(a,b,c,d)}
+ const navy='#12334c';
+ let tx=side==='0'?x-40:x+span+12;
+ box(tx+10,-100,13,100,'#91aebb');box(tx+12,-99,4,98,'#d9e4eb');box(tx-2,-100,36,15,navy);
+ box(tx-4,-103,40,4,'#dce6e7');box(tx+14,-112,3,10,'#758697');box(tx+13,-114,5,4,'#ff825e');
+ for(let k=0;k<4;k++)box(tx+k*8,-97,6,9,'#86ddf8');
+ box(x,-51,span,51,'#aec6cb');box(x+4,-45,span-8,28,navy);
+ for(let j=0;j<+num;j++){
+ let step=(span-12)/num,l=x+6+j*step;
+ for(let row=0;row<2;row++)for(let col=0;col<3;col++)box(l+step/3*col,-43+row*12,step/3-2,10,(j+row+col)%5===0?'#f8d689':tint);
+ box(l+6,-15,11,15,navy);box(l+8,-13,7,11,'#8fc3cd')
+ }
+ box(x-6,-54,span+12,6,'#e7f0ee');box(x-6,-48,span+12,3,tint);
+ box(x+.1*span,-76,.8*span,22,navy);ctx.fillStyle='white';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(name+'   ·   '+code,width/2,-60,span*.76);
+ box(0,0,width,47,'#344855');box(0,3,width,2,'#e3ebeb');box(0,36,width,2,'#e3ebeb');
+ for(let k=0;k<width;k+=66){box(k,20,32,2,'#e3ebeb');box(k+7,0,4,3,'#ffcd5e');box(k+7,35,4,3,'#6be3ff')}
+ for(let k=0;k<6;k++){box(14+k*7,9,4,22,'#f0f4ef');box(width-54+k*7,9,4,22,'#f0f4ef')}
+ box(62,8,42,24,'#344855');ctx.fillStyle='white';ctx.font='bold 18px sans-serif';ctx.fillText(runway,83,26);ctx.restore()
+}
+const $=id=>document.getElementById(id),controls=['airportName','code','tint','bays','side','rwy'].map($);
+function field(){let a=controls.map(x=>x.value.trim());a[1]=a[1].toUpperCase();a[5]=a[5].padStart(2,'0');return parseField('YSK1|'+a.join('|'))}
+function render(){
+ try{let v=field();let ctx=$('view').getContext('2d');ctx.clearRect(0,0,1100,241);paintAirport(ctx,1100,178,v);$('title').textContent=v[1];$('status').textContent='侧视预览已更新 · '+v[2]+' / 跑道 '+v[6];return v}catch(e){$('status').textContent=e.message}
+}
+$('field').oninput=render;
+$('save').onclick=()=>{let v=render();if(!v)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v.join('|')],{type:'application/octet-stream'}));a.download=v[2]+'.ysk';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('test').onclick=()=>{let v=render();if(v)location.href='./flight35.html?airport='+encodeURIComponent(v.join('|'))};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;if(f.size>1024||!f.name.toLowerCase().endsWith('.ysk'))throw Error();let v=parseField(await f.text());controls.forEach((c,i)=>c.value=v[i+1]);render()}catch{$('status').textContent='无法打开，请选择有效的 YSK1 机场文件。'}finally{$('file').value=''}};
+render()
+</script></html>
