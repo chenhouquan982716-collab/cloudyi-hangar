@@ -1,4 +1,4 @@
-name: Mac 3.3
+name: Mac 3.4 DMG
 on:
   push:
     paths: ['mac/**', '.github/workflows/mac.yml']
@@ -24,9 +24,18 @@ jobs:
           codesign --force --sign - CloudYi.app
           codesign --verify --deep --strict CloudYi.app
           CloudYi.app/Contents/MacOS/CloudYi --check
-          ditto -c -k --keepParent CloudYi.app CloudYi-Mac-3.3.zip
+          mkdir package
+          ditto CloudYi.app package/CloudYi.app
+          ln -s /Applications package/Applications
+          hdiutil create -fs HFS+ -format UDZO -srcfolder package -volname CloudYi CloudYi-Mac-3.4.dmg
+          hdiutil verify CloudYi-Mac-3.4.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/verify" CloudYi-Mac-3.4.dmg
+          codesign --verify --deep --strict "$RUNNER_TEMP/verify/CloudYi.app"
+          "$RUNNER_TEMP/verify/CloudYi.app/Contents/MacOS/CloudYi" --check
+          hdiutil detach "$RUNNER_TEMP/verify"
+          shasum -a 256 CloudYi-Mac-3.4.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: CloudYi-Mac
-          path: CloudYi-Mac-3.3.zip
+          path: CloudYi-Mac-3.4.dmg
           retention-days: 3

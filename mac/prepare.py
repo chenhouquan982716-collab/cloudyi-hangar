@@ -25,4 +25,16 @@ for i in range(41):
   fp.write(array.array('I',range(c)).tobytes())
  (dst/f'{i}.uv').unlink()
 for first in ['0','15','40']:assert (dst/(first+'nose')).exists()
-(app/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName='云端小一',CFBundleDisplayName='云端小一',CFBundleExecutable='CloudYi',CFBundleIdentifier='com.cloudyi.hangar.desktop',CFBundlePackageType='APPL',CFBundleShortVersionString='3.3',CFBundleVersion='330',LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)))
+(app/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName='云端小一',CFBundleDisplayName='云端小一',CFBundleExecutable='CloudYi',CFBundleIdentifier='com.cloudyi.hangar.desktop',CFBundlePackageType='APPL',CFBundleShortVersionString='3.4',CFBundleVersion='340',LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)))
+
+# Separate the main rotor at the mast. Both parts retain the original vertex data.
+raw=(dst/'37_2').read_bytes()
+n,c=struct.unpack_from('<II',raw)
+idx=struct.unpack_from(f'<{c}I',raw,8+n*24)
+parts=[[],[]]
+for j in range(0,c,3):
+ tri=idx[j:j+3]
+ parts[min(struct.unpack_from('<f',raw,12+v*24)[0] for v in tri)>5.95].extend(tri)
+for name,sel in zip(['37_2','rotor37'],parts):
+ assert sel
+ (dst/name).write_bytes(struct.pack('<II',n,len(sel))+raw[8:8+n*24]+struct.pack(f'<{len(sel)}I',*sel))

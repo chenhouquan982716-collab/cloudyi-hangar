@@ -18,7 +18,18 @@ func png(_ url:URL)->NSImage? {
  result.lockFocus();NSColor.white.setFill();NSRect(origin:.zero,size:result.size).fill()
  NSImage(cgImage:image,size:result.size).draw(at:.zero,from:.zero,operation:.sourceOver,fraction:1);result.unlockFocus();return result
 }
+func helicopter(_ t:Double)->(Double,Double,Double){
+ func r(_ a:Double,_ b:Double)->Double{ramp(t,a,b)}
+ return (0.12+0.76*(r(15,28)-r(32,45)),0.74*(r(4,12)-r(48,56)),r(28,32)-r(56,60))
+}
 final class Jet {
+ let rotor=SCNNode(),rope=SCNNode()
+ func special(_ t:Double,_ flying:Bool){
+  rotor.eulerAngles.y = flying ? CGFloat(-22*(t<4 ? t*t/8 : (t<56 ? t-2 : 56-pow(60-t,2)/8))) : 0
+  rope.isHidden = !flying || t>=16
+  rope.position.x=CGFloat(9.72+28*ramp(t,15,16))
+  rope.eulerAngles.z=CGFloat(0.02+0.09*ramp(t,3,11)-0.13*ramp(t,12,15))
+ }
  let scene=SCNScene(),body=SCNNode(),cam=SCNNode(),yaw=SCNNode(),pitch=SCNNode()
  var legs=[(SCNNode,[Float])](),nose=[Float](),hub=SCNVector3Zero,span=8.0
  init(_ i:Int,_ image:NSImage?=nil){
@@ -46,6 +57,16 @@ final class Jet {
  }
  attach(k+(image == nil ? "_0":"uvmesh"),body,0xf3f6fb,image)
  for j in [1,2,6,7,8]{attach(k+"_"+String(j),body,j==2 ? 0x91a5b9 : (j==6 && (13...16).contains(i) ? 0x8a9eaf:0x112f48))}
+ if i==37{
+ rotor.position.x=2.936;body.addChildNode(rotor)
+ let base=SCNNode();base.position.x = -2.936;rotor.addChildNode(base);attach("rotor37",base,0x91a5b9)
+ }
+ if i==11{
+ body.addChildNode(rope);rope.position=SCNVector3(9.72,-0.55,0);rope.isHidden=true
+ let cable=SCNCylinder(radius:0.075,height:42)
+ let material=SCNMaterial();material.lightingModel = .constant;material.diffuse.contents=color(0xffbd43);cable.materials=[material]
+ let part=SCNNode(geometry:cable);part.position.x=21;part.eulerAngles.z = .pi/2;rope.addChildNode(part)
+ }
  nose=floats(data(k+"nose")!)
  if let d=data(k+"rig"){
  let vals=floats(d)
@@ -96,7 +117,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,NSTableViewDataS
  let edit=NSMenuItem(),ed=NSMenu(title:"编辑");menu.addItem(edit);edit.submenu=ed
  for (s,k,a) in [("复制","c","copy:"),("粘贴","v","paste:"),("全选","a","selectAll:")]{ed.addItem(withTitle:s,action:Selector(a),keyEquivalent:k)}
  NSApp.mainMenu=menu
- win.title="云端小一   /   飞机桌宠 3.3";win.center();win.delegate=self;win.isReleasedWhenClosed=false;win.appearance=NSAppearance(named:.darkAqua);win.backgroundColor=color(0x0d2033)
+ win.title="云端小一   /   飞机桌宠 3.4";win.center();win.delegate=self;win.isReleasedWhenClosed=false;win.appearance=NSAppearance(named:.darkAqua);win.backgroundColor=color(0x0d2033)
  pet.backgroundColor = .clear;pet.isOpaque=false;pet.hasShadow=false;pet.level = .floating;pet.hidesOnDeactivate=false;pet.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
  view.antialiasingMode = .multisampling4X;view.wantsLayer=true;view.backgroundColor = .clear
  note.backgroundColor=color(0x163650);note.drawsBackground=true;note.textColor = .white;note.alignment = .center;note.font=NSFont.systemFont(ofSize:13,weight:.medium)
@@ -130,7 +151,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,NSTableViewDataS
  return (filter.selectedSegment==0 || filter.selectedSegment==cat) && (q.isEmpty || clean(catalog[i].joined()).contains(q))}
  table.reloadData();if let row=list.firstIndex(of:id){table.selectRowIndexes(IndexSet(integer:row),byExtendingSelection:false);table.scrollRowToVisible(row)}
  }
- @objc func choose(){if table.clickedRow>=0{ id=list[table.clickedRow];reload() }}
+ @objc func choose(){if list.indices.contains(table.clickedRow){ id=list[table.clickedRow];reload() }}
  func show(_ img:NSImage?){jet=Jet(id,img);view.scene=jet.scene;view.pointOfView=jet.cam;gear=1;goal=1;look(0)
  let a=catalog[id];title.stringValue="云端小一    /    "+a[0]+"    ·    "+a[1]
  info.stringValue="长 "+a[2]+" m    /    跨度 "+a[3]+" m     ·     "+(img==nil ? "白机":"自绘涂装")+"     ·     拖动旋转，滚轮缩放"
@@ -151,7 +172,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,NSTableViewDataS
  case 9:if mode==4{look(1)};goal=1-goal;b.title=goal==1 ? "收起轮组":"放下轮组"
  case 10:launch()
  case 11:toggle()
- default:NSWorkspace.shared.open(URL(string:"https://cloudyi-hangar.onrender.com/#library")!)
+ default:NSWorkspace.shared.open(URL(string:"https://chenhouquan982716-collab.github.io/cloudyi-hangar/#library")!)
  }}catch{alert(error.localizedDescription)}
  }
  func toggle(){talk.toggle();buttons[11]?.title=talk ? "机长提醒 · 开":"机长提醒 · 关";note.isHidden=true}
@@ -170,8 +191,8 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,NSTableViewDataS
  case 6:speed=speed==1 ? 1.6:(speed>1 ? 0.65:1)
  default:NSApp.terminate(nil)}}
  func resize(){let w=300*scale,h=180*scale;pet.setContentSize(NSMakeSize(w,h+44));view.frame=NSMakeRect(0,0,w,h);note.frame=NSMakeRect(0,h,w,24)}
- @objc func back(){pet.orderOut(nil);flying=false;view.removeFromSuperview();view.frame=NSMakeRect(24,173,581,281);view.backgroundColor=color(0x183955);win.contentView!.addSubview(view);look(0);gear=1;goal=1;buttons[9]?.title="收起轮组";win.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)}
- func launch(){bounds=(win.screen ?? NSScreen.main!).visibleFrame;win.orderOut(nil);view.removeFromSuperview();view.backgroundColor = .clear;pet.contentView!.addSubview(view);resize();clock=0;dx=0;dy=0;paused=false;flying=true;chat=ProcessInfo.processInfo.systemUptime+24;say("机长：准备滑行，右键打开菜单");frame();pet.orderFrontRegardless()}
+ @objc func back(){jet.special(0,false);pet.orderOut(nil);flying=false;view.removeFromSuperview();view.frame=NSMakeRect(24,173,581,281);view.backgroundColor=color(0x183955);win.contentView!.addSubview(view);look(0);gear=1;goal=1;buttons[9]?.title="收起轮组";win.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)}
+ func launch(){bounds=(win.screen ?? NSScreen.main!).visibleFrame;win.orderOut(nil);view.removeFromSuperview();view.backgroundColor = .clear;pet.contentView!.addSubview(view);resize();clock=0;dx=0;dy=0;paused=false;flying=true;chat=ProcessInfo.processInfo.systemUptime+24;say(id==37 ? "机长：旋翼启动，准备垂直起飞" : (id==11 ? "机长：牵引绳已连接" : "机长：准备滑行，右键打开菜单"));frame();pet.orderFrontRegardless()}
  func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool{back();return true}
  func frame(){
  let now=ProcessInfo.processInfo.systemUptime,dt=min(0.1,now-last);last=now
@@ -179,21 +200,29 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,NSTableViewDataS
  if !flying{if spin{angle-=dt*0.21};gear+=max(-dt*0.7,min(dt*0.7,goal-gear));jet.pose(angle,bank,0,gear,mode,zoom,ratio);return}
  if !paused{clock=(clock+dt*speed).truncatingRemainder(dividingBy:60)}
  let t=clock
+ jet.special(t,true)
  func r(_ a:Double,_ b:Double)->Double{ramp(t,a,b)}
- let up=r(8,16)*(1-r(41,51)),turn=r(15,20)-r(34,39)+r(51,55)-r(57,60)
+ var up=r(8,16)*(1-r(41,51)),turn=r(15,20)-r(34,39)+r(51,55)-r(57,60)
  let progress=0.29*r(0,10)+0.71*r(7,17.5)
- let px=0.045+0.835*progress-0.825*r(17.5,36.5)+0.87*r(36.5,53)-0.88*r(53,58.5)
+ var px=0.045+0.835*progress-0.825*r(17.5,36.5)+0.87*r(36.5,53)-0.88*r(53,58.5)
  let pitch=0.244*(r(6,9)-r(13,17))-0.12*(r(39,42)-r(47,50))+0.08*(r(48,50)-r(50,52))
+ if id==37{
+ (px,up,turn)=helicopter(t)
+ jet.pose(-0.26-2.62*turn,0.14,-0.08*(r(15,18)-r(25,28)+r(32,35)-r(42,45)),1,0,1,ratio)
+ }else{
  jet.pose(-0.26-2.62*turn,up*(0.35+0.12*sin(t)),pitch,1-r(9,11)+r(42,45),0,1,ratio)
+ }
  let w=Double(bounds.width-pet.frame.width),h=Double(bounds.height-pet.frame.height)
- let x=min(w,max(0,px*w+dx)),y=min(h,max(0,up*h*(0.7+0.11*cos(t*0.27))+dy))
+ let x=min(w,max(0,px*w+dx)),y=min(h,max(0,up*h*(id==37 ? 1.0 : (0.7+0.11*cos(t*0.27)))+dy))
  pet.setFrameOrigin(NSMakePoint(bounds.minX+x,bounds.minY+y))
  if now>until{note.isHidden=true};if now>chat && !paused{say();chat=now+55}
  }
 }
 let app=NSApplication.shared
 if CommandLine.arguments.contains("--check"){
- precondition(catalog.count==41)
+ precondition(catalog.count==41 && catalog[37].contains("EC135") && catalog[11].contains("ASK21"))
+ precondition(helicopter(4).0==helicopter(12).0 && helicopter(4).1<helicopter(12).1 && helicopter(48).0==helicopter(56).0)
+ let testJet=Jet(11);testJet.special(10,true);precondition(!testJet.rope.isHidden);testJet.special(16,true);precondition(testJet.rope.isHidden)
  var gearCount=0
  for i in catalog.indices{autoreleasepool {
  let a=Jet(i);a.pose(-0.4,0.15,0,1,0,1,2);if !a.legs.isEmpty{gearCount+=1}
