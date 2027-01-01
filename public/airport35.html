@@ -9,8 +9,10 @@
 <label>机场名称<input id="airportName" maxlength="16" value="横平机场"></label><label>机场代号<input id="code" maxlength="4" value="HPA"></label><label>航站楼玻璃<input type="color" id="tint" value="#4387aa"></label>
 <label>航站楼分区<input type="number" id="bays" min="3" max="9" value="7"></label><label>塔台位置<select id="side"><option value="0">左侧</option><option value="1">右侧</option></select></label><label>跑道编号<input type="number" id="rwy" min="1" max="36" value="9"></label></form>
 <p role="status" id="status">输入 3 至 4 位字母或数字作为机场代号，跑道编号为 01 至 36。</p>
-<h2>把机场放到桌面上</h2><p>完整解压 Windows 3.5，将下载的 .ysk 文件放到程序旁的 <b>community</b> 文件夹，回机库重新起飞。一个机场会自动加载，多个机场可以选。只在浏览器中试飞时，直接点「从这里试飞」即可。文件在本机读取。</p>
-<footer><a href="Hengping.ysk" download>下载横平机场 ↓</a><a href="CloudYi-3.5.zip" download>下载 Windows 3.5 ↓</a></footer>
+<style>.panel,#gallery>div{background:white;padding:18px;border-radius:17px;margin-top:18px}.panel h2{margin:0}.panel input[type=checkbox]{display:inline-block;width:20px;vertical-align:middle;height:20px;margin:12px 5px 12px 0}.panel button{background:#12695e}#gallery>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#gallery strong{margin-right:auto;overflow-wrap:anywhere}#shareMsg{margin:10px 0 0;color:#17585e}</style>
+<div class="panel" id="share"><h2>分享我的机场</h2><p>可先点「打开 .ysk」选择文件，或直接提交上面的设计。机场和涂装共用审核后台，通过后公开。</p><label>游客署名（已登录时使用玩家名）<input id="by" maxlength="24" placeholder="匿名玩家"></label><label><input id="grant" type="checkbox">我有权分享此机场并允许其他玩家下载使用。</label><button id="shareBtn">提交审核</button><p id="shareMsg" role="status"></p></div>
+<section id="community"><h2>玩家机场</h2><button id="refresh">刷新列表</button></section><div id="listMsg" role="status">正在连接社区…</div><div id="gallery"></div><h2>把机场放到桌面上</h2><p>完整解压 Windows 3.5.1，将下载的 .ysk 文件放到程序旁的 <b>community</b> 文件夹，回机库重新起飞。一个机场会自动加载，多个机场可以选。只在浏览器中试飞时，直接点「从这里试飞」即可。文件在本机读取。</p>
+<footer><a href="Hengping.ysk" download>下载横平机场 ↓</a><a href="CloudYi-3.5.1.zip" download>下载 Windows 3.5.1 ↓</a></footer>
 <script>
 function parseField(s){
  const v=s.trim().split('|');
@@ -51,4 +53,45 @@ $('test').onclick=()=>{let v=render();if(v)location.href='./flight35.html?airpor
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;if(f.size>1024||!f.name.toLowerCase().endsWith('.ysk'))throw Error();let v=parseField(await f.text());controls.forEach((c,i)=>c.value=v[i+1]);render()}catch{$('status').textContent='无法打开，请选择有效的 YSK1 机场文件。'}finally{$('file').value=''}};
 render()
+const service='https://cloudyi-paints.siusiugggg.chatgpt.site';
+async function online(path,opt={}){
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),18000);
+ try{
+ const r=await fetch(service+path,{cache:'no-store',...opt,signal:ctrl.signal});
+ if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.message||'社区服务暂不可用')}
+ return path.startsWith('/live/')?await r.text():await r.json()
+ }finally{clearTimeout(timeout)}
+}
+$('shareBtn').onclick=async()=>{
+ const v=render();if(!v)return $('shareMsg').textContent='请先检查机场参数。';
+ if(!$('grant').checked)return $('shareMsg').textContent='请确认你有权分享本作品。';
+ const query=new URLSearchParams({rights:'yes',author:$('by').value.trim()});
+ $('shareBtn').disabled=true;$('shareMsg').textContent='正在上传…';
+ try{
+ const token=sessionStorage.getItem('cloudyi.player');
+ const r=await online('/airport?'+query,{method:'POST',headers:token?{'X-Player':token}:{},body:v.join('|')});
+ $('shareMsg').textContent='已进入人工审核，编号 '+r.receipt+'。通过后可在下方查看。';$('grant').checked=false
+ }catch(e){$('shareMsg').textContent=e.name==='AbortError'||e instanceof TypeError?'暂时无法连接审核服务，请稍后再试。':e.message}
+ finally{$('shareBtn').disabled=false}
+};
+async function gallery(){
+ $('refresh').disabled=true;
+ try{
+ const rows=await online('/list?type=airport');const cards=document.createDocumentFragment();
+ for(const row of rows){
+ if(!/^live\/[a-f\d-]{36}\.ysk$/.test(row.key))continue;
+ const el=document.createElement('div'),title=document.createElement('strong'),preview=document.createElement('button'),dl=document.createElement('button');
+ title.textContent=decodeURIComponent(row.title)+' · '+decodeURIComponent(row.author);
+ preview.textContent='试飞';dl.textContent='下载 .ysk';
+ async function get(open){
+ try{const v=parseField(await online('/'+row.key));if(open){location.href='./flight35.html?airport='+encodeURIComponent(v.join('|'));return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v.join('|')],{type:'application/octet-stream'}));a.download=v[2]+'.ysk';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }catch{$('listMsg').textContent='暂时无法获取此作品，请刷新列表。'}}
+ preview.onclick=()=>get(true);dl.onclick=()=>get(false);el.append(title,preview,dl);cards.append(el)
+ }
+ $('gallery').replaceChildren(cards);$('listMsg').textContent=rows.length?'已发布 '+rows.length+' 座机场':'暂时没有审核通过的玩家机场。'
+ }catch{$('listMsg').textContent='机场社区暂时无法连接，仍可在本地设计和导出。'}
+ finally{$('refresh').disabled=false}
+}
+$('refresh').onclick=gallery;gallery()
 </script></html>

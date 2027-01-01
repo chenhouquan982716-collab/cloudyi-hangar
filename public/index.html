@@ -25,7 +25,7 @@ body.inCommunity #playerBox,body.inCommunity header,body.inCommunity #paint,body
 </style><main><div id=notice hidden>本地预览</div>
 <style>
 #flightLink{display:inline-flex;align-items:center;justify-content:center;font-size:18px;padding:13px 24px;min-height:52px;background:#88f4de;color:#07354b;border-radius:13px}
-.macJump{font-size:14px;color:#b5f5ed;flex-basis:100%;width:fit-content;min-height:42px;padding:10px 0}.macJump:hover{color:#09233c}#flightLink:hover{background:white}
+.macJump{font-size:14px;color:#b5f5ed;flex:1 1 auto;width:fit-content;min-height:42px;padding:10px 0}.macJump:hover{color:#09233c}#flightLink:hover{background:white}
 header .download{padding:10px;border-radius:9px}
 header .row{max-width:410px}
 header{margin-bottom:12px}
@@ -62,8 +62,8 @@ header>div{max-width:100%}
  footer,details{overflow-wrap:anywhere}
 }
 @media(max-width:350px){header{padding:20px 14px 0}#flightLink{padding:10px 8px}.touchHint{font-size:11px}}
-</style><header><div><small>云端小一　 /　 3D 飞行体验　 V3.5</small><h1>选一架飞机<br>现在就起飞</h1><p>41 款机型 · 在线试飞，或下载桌宠体验自动返航</p><div class=row><a class=button id=flightLink href="./flight35.html">极速试飞 ↗</a><a class=download href="CloudYi-3.5.1.zip" download>↓ Windows 3.5.1</a><a class="macJump" href="#files">Mac 测试版 · DMG ↓</a></div><small class=desktopHint>桌宠快捷菜单　Ctrl + Shift + Y</small><small class=touchHint>单指旋转　·　双指缩放　·　点「选机型」换飞机</small></div><img src=jet.png alt="南航 737-800" fetchpriority=high></header><section class="trials"><a href="./flight35.html#EC135"><strong>EC135 ↗</strong> 垂直起降</a><a href="./flight35.html#ASK21"><strong>ASK 21 ↗</strong> 牵引起飞</a></section>
-<section id="airport35"><div><strong>机场工坊 · 3.5</strong><p>设计侧视机场，投稿或下载玩家作品。</p></div><a href="airport35.html">设计机场 ↗</a><a href="Hengping.ysk" download>横平机场 .ysk ↓</a></section><section id=playerBox aria-labelledby=accountTitle>
+</style><header><div><small>云端小一　 /　 3D 飞行体验　 V3.5.1</small><h1>选一架飞机<br>现在就起飞</h1><p>41 款机型 · 在线试飞，或下载桌宠体验自动返航</p><div class=row><a class=button id=flightLink href="./flight35.html">极速试飞 ↗</a><a class=download href="CloudYi-3.5.1.zip" download>↓ Windows 3.5.1</a><a class="macJump" href="./iphone/">iPhone 手机桌宠 ↗</a><a class="macJump" href="#files">Mac 测试版 · DMG ↓</a></div><small class=desktopHint>桌宠快捷菜单　Ctrl + Shift + Y</small><small class=touchHint>单指旋转　·　双指缩放　·　点「选机型」换飞机</small></div><img src=jet.png alt="南航 737-800" fetchpriority=high></header><section class="trials"><a href="./flight35.html#EC135"><strong>EC135 ↗</strong> 垂直起降</a><a href="./flight35.html#ASK21"><strong>ASK 21 ↗</strong> 牵引起飞</a></section>
+<section id="airport35"><div><strong>机场工坊 · 3.5</strong><p>设计侧视机场，投稿或下载玩家作品。</p></div><a href="airport35.html">设计机场 ↗</a><a href="airport35.html#share">上传机场</a><a href="airport35.html#community">玩家机场</a></section><section id=playerBox aria-labelledby=accountTitle>
 <h2 id=accountTitle>玩家登录</h2>
 <form id=accountForm>
 <label>玩家名<input id=playerName autocomplete=username required minlength=3 maxlength=18 placeholder="输入玩家名"></label>
@@ -74,7 +74,7 @@ header>div{max-width:100%}
 </form><a id=memberUpload hidden href="#submit">用当前账号投稿 ↗</a><button id=logout hidden>退出登录</button>
 <p id=accountMsg role=status></p></section>
 
-<div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><a href="https://cloudyi-paints.siusiugggg.chatgpt.site/players#library">直达社区 ↗</a><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
+<div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><a class=button href="airport35.html#community">玩家机场与投稿 ↗</a><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><a href="https://cloudyi-paints.siusiugggg.chatgpt.site/players#library">直达社区 ↗</a><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
 <details id=uploadPanel><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
 <p>选择与模板对应的机型。本地模型检查模板和图案。启用微软 Azure 后，作品名和缩小的涂装图会发送给微软检查。只有两项都通过且开启自动发布时才会上架。其余投稿由站长每周复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
