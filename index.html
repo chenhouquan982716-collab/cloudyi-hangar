@@ -75,7 +75,7 @@ header>div{max-width:100%}
 <p id=accountMsg role=status></p></section>
 
 <div id=submit hidden style="scroll-margin-top:12px"><a href="#" onclick="window.scrollTo(0,0)">↑ 返回首页</a><section id=library><a class=button href="airport35.html#community">玩家机场与投稿 ↗</a><div class=row><h2>玩家涂装</h2><input id=q type=search placeholder="搜索机型、作者或涂装" aria-label="搜索涂装"><button onclick="$('uploadPanel').open=true;$('uploadPanel').scrollIntoView()">＋ 投稿</button></div><div class=row><button id=refreshGallery type=button>刷新作品</button><a href="./community.html">省流社区 ↗</a><small id=galleryStatus>同步公开投稿中…</small></div><div class=grid id=cards></div></section>
-<details id=uploadPanel><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
+<details id=uploadPanel style="scroll-margin-top:12px"><summary>分享我的涂装　·　支持游客上传</summary><p id=memberStatus>游客可直接投稿，也可先登录</p>
 <p>选择与模板对应的机型。本地模型检查模板和图案。启用微软 Azure 后，作品名和缩小的涂装图会发送给微软检查。只有两项都通过且开启自动发布时才会上架。其余投稿由站长每周复核。请保留模板标题和背景。请勿在图片或署名中留下私人信息。</p>
 <form id=upload>
 <div class=fields>
@@ -85,7 +85,7 @@ header>div{max-width:100%}
 </div>
 <div id=drop><img id=preview hidden alt="投稿预览"><label>选择 PNG 或拖到这里<input type=file id=picture accept="image/png,.png" required></label><small>2048 × 3072 像素　·　最大 24 MB</small></div>
 <label><input type=checkbox id=permit required> 我有权公开分享此作品，并同意审核通过后立即公开供其他玩家下载。</label>
-<div class=row><button type=submit id=send>提交审核</button><strong role=status id=feedback></strong></div><p id=lastReceipt hidden></p></form></details></div>
+<div class=row><button type=submit id=send>提交审核</button><strong role=status id=feedback></strong></div><p id=lastReceipt hidden></p><p id=backupLink hidden>如果浏览器限制跨站连接，可<a href="https://cloudyi-paints.siusiugggg.chatgpt.site/players#submit" target="_blank" rel="noopener">打开投稿服务器页面</a>。请先查询回执，确认未收到后再重传。</p></form></details></div>
 <section id=paint><h2>绘制模板</h2><div class=tools><select id=model aria-label="选择机型"></select><a id=one download>下载所选 PNG ↓</a><a href=templates.zip download>全部 41 张模板 ↓</a></div><p>在白色区域绘制并另存为 PNG，打开桌宠选择同一机型，点击「导入试穿」。</p></section>
 
 <section id=files><h2>下载中心</h2><div class=grid id=filesgrid></div></section>
@@ -152,7 +152,7 @@ async function check(file){
  const h=new DataView(await file.slice(0,24).arrayBuffer());
  if(h.byteLength!==24||h.getUint32(0)!==0x89504e47||h.getUint32(16)!==2048||h.getUint32(20)!==3072)throw Error('请使用 2048 × 3072 的 PNG 模板。');
  const img=await createImageBitmap(file),c=document.createElement('canvas');c.width=2048;c.height=3072;c.getContext('2d').drawImage(img,0,0);img.close();
- const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=1;
  if(!blob||blob.size>24*1024*1024)throw Error('图片编码后过大，请减少图层细节。');
  if(task!==round)return;
  if($('preview').src)URL.revokeObjectURL($('preview').src);
@@ -162,24 +162,96 @@ async function check(file){
 field.onchange=()=>check(field.files[0]);
 $('drop').ondragover=e=>e.preventDefault();
 $('drop').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length===1){field.files=e.dataTransfer.files;check(field.files[0])}};
+const lastKey='yi.pending.v2';
+const checkBtn=document.createElement('button');
+checkBtn.type='button';checkBtn.textContent='查询上次回执';checkBtn.hidden=true;
+$('send').parentElement.append(checkBtn);
+let pending=null,submitting=false;
+try{pending=JSON.parse(localStorage.getItem(lastKey));if(!/^[a-f0-9]{32}$/.test(pending?.cid||''))pending=null}catch{}
+function savePending(item){
+ pending=item;checkBtn.hidden=!item;
+ try{if(item)localStorage.setItem(lastKey,JSON.stringify(item));else localStorage.removeItem(lastKey)}catch{}
+}
+async function apiCall(url,options={},ms=10000){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
+ try{const r=await fetch(api+url,{credentials:'omit',cache:'no-store',...options,signal:ctrl.signal});
+ if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error('HTTP '+r.status);
+ const o=await r.json();if(!r.ok&&!o.message)throw Error('HTTP '+r.status);return o
+ }finally{clearTimeout(timer)}
+}
+function showResult(item,out,reset=false){
+ if(!out||out.state==='unknown')return false;
+ if(out.state==='processing')return false;
+ if(!out.ok&&!out.message)return false;
+ const id=out.receipt||out.key?.split('/')[1]?.slice(0,8);
+ if(out.ok&&!id)return false;
+ $('backupLink').hidden=true;const msg=out.ok?(out.state==='archive'||out.state==='deleted'?'作品已归档或移除':out.live?'已发布，可在社区查看':'已收到，等待审核')+' · 编号 '+id:(out.message+(id&&!out.message.includes(id)?' · 查询号 '+id:''));
+ statusBox.textContent=msg;receipt(item.code+' · '+msg);
+ if(pending?.cid===item.cid)savePending(null);
+ if(out.ok&&reset){form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true}
+ if(out.live&&typeof community==='function'){lastList=null;community().catch(()=>{})}
+ return true
+}
+async function queryLast(item,reset=false){
+ const answer=await apiCall('/receipt?cid='+item.cid,{},7000);
+ if(pending?.cid!==item.cid)return true;
+ if(answer.state==='unknown')return false;
+ if(!answer.receipt)throw Error('unexpected');
+ return showResult(item,answer,reset)
+}
+function unresolved(reachable){
+ $('backupLink').hidden=reachable;
+ statusBox.textContent=reachable?'服务器暂时没查到这次投稿。请稍后点「查询上次回执」，仍未收到时可用同一文件重试。':'暂时连不上投稿服务，无法确认是否送达。查询凭据已保留，请点「查询上次回执」。';
+}
+async function lookupOnly(){
+ const item=pending;if(!item||submitting)return;
+ checkBtn.disabled=true;statusBox.textContent='正在查询回执…';
+ try{if(!await queryLast(item))unresolved(true)}catch{if(pending===item)unresolved(false)}
+ finally{checkBtn.disabled=false}
+}
+checkBtn.onclick=lookupOnly;
+if(pending){checkBtn.hidden=false;statusBox.textContent='上次投稿尚未确认，可直接查询回执。';setTimeout(lookupOnly,50)}
+window.addEventListener('online',()=>{if(pending&&!submitting)lookupOnly()});
 form.onsubmit=async e=>{
- e.preventDefault();
+ e.preventDefault();if(submitting)return;
  if(!ready){statusBox.textContent='请先选择并检查图片尺寸。';return}
  const params=new URLSearchParams({code:plane.value,title:$('design').value.trim(),author:$('author').value.trim(),rights:'yes',review:'azure'});
- $('send').disabled=true;statusBox.textContent='正在上传，请稍候…';
+ const image=ready;
+ submitting=true;
+ const controls=[...form.elements].filter(c=>!c.disabled);
+ controls.forEach(c=>c.disabled=true);
+ statusBox.textContent='正在准备投稿…';
  try{
- const r=await fetch(api+'/submit?'+params,{method:'POST',body:ready,headers:ticket?{'X-Player':ticket}:{},credentials:'omit'}),out=await r.json();
- if(!r.ok||!out.ok){statusBox.textContent=out.message||'提交失败，请稍后再试。';if(out.receipt)receipt(params.get('code')+' · '+statusBox.textContent);return}
- form.reset();$('author').value=player;ready=null;round++;$('preview').hidden=true;statusBox.textContent=out.live?'已自动上架，可在玩家涂装区查看。':'已提交 · '+({flagged:'需人工复核',unverified:'进入每周人工复核',pattern:'图案较复杂，已转人工复核',paused:'站长已开启全人工审核',layout:'模板需要人工复核',previous:'需再次人工确认'}[out.reason]||'等待站长每周复核')+'。编号 '+out.key.slice(6,14);if(out.live)statusBox.textContent+=' 编号 '+(out.receipt||out.key.split('/')[1].slice(0,8));receipt(params.get('code')+' · '+statusBox.textContent);if(out.live){$('q').value='';lastList=null;await community()}
- }catch{statusBox.textContent='未收到服务器回执，无法确认是否已提交。请检查网络后使用同一文件重试，重复图片不会新增投稿。'}finally{$('send').disabled=false}
+ const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await image.arrayBuffer()));
+ const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+ const fingerprint=hex(bytes)+':'+plane.value;
+ const retry=pending&&pending.fingerprint===fingerprint;
+ if(pending&&!retry&&!confirm('上次投稿还没有回执。继续提交新文件会替换本机上次的查询凭据，是否继续？')){statusBox.textContent='请先查询上次回执。';return}
+ const item=retry?pending:{cid:hex(crypto.getRandomValues(new Uint8Array(16))),code:plane.value,fingerprint};
+ if(retry){try{if(await queryLast(item,true))return}catch{}}
+ savePending(item);params.set('cid',item.cid);
+ statusBox.textContent='正在上传，请保持此页面打开…';
+ try{
+ const out=await apiCall('/submit?'+params,{method:'POST',body:image.slice(0,image.size,''),headers:ticket?{'X-Player':ticket}:{}},65000);
+ if(showResult(item,out,true))return
+ }catch{}
+ statusBox.textContent='回执未到，正在向服务器核对…';
+ for(const delay of [600,2200]){
+ await new Promise(r=>setTimeout(r,delay));
+ try{if(await queryLast(item,true))return;if(delay>1000)unresolved(true)}
+ catch{if(delay>1000)unresolved(false)}
+ }
+ }catch{statusBox.textContent='这台设备暂时无法处理文件，请用最新版浏览器打开官网并重新选择 PNG。'}
+ finally{submitting=false;controls.forEach(c=>c.disabled=false);checkBtn.disabled=false}
 };
+
 function routeCommunity(){
  const open=['#submit','#library'].includes(location.hash);
  const hero=document.querySelector('img[data-hero]');if(!open&&hero&&!hero.src)hero.src=hero.dataset.hero;document.body.classList.toggle('inCommunity',open);$('submit').hidden=!open;
  if(!open&&location.hash==='#playerBox')requestAnimationFrame(()=>playerBox.scrollIntoView());
  if(open){
  $('uploadPanel').open=location.hash==='#submit';
- requestAnimationFrame(()=>$('submit').scrollIntoView({block:'start'}))
+ requestAnimationFrame(()=>$(location.hash==='#submit'?'uploadPanel':'submit').scrollIntoView({block:'start'}))
  }
 }
 window.addEventListener('hashchange',routeCommunity);routeCommunity();
