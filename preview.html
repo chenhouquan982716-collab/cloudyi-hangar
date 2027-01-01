@@ -34,7 +34,7 @@ p,details{color:#526c82;line-height:1.9}summary{cursor:pointer;color:#1a475e}pre
 #picker{position:absolute;right:14px;top:17px;color:#9cf2de;background:#0d273dbb;border:1px solid #6ed8cf88;font-size:13px!important}#bubble{font-size:12px;width:max-content;max-width:90%;padding:8px 12px;top:24%}#still{position:absolute;top:24%;height:52%;width:92%;left:4%;object-fit:contain;pointer-events:none}#msg{top:auto;bottom:58px;color:#b6f8ed;font-size:12px}#msg button{pointer-events:auto}
 .controls{display:grid;grid-template-columns:1.5fr 1.25fr 1.25fr .7fr;gap:5px;padding:12px}.controls button{padding:0 3px;font-size:13px;min-width:0;height:42px}.controls label{grid-column:1/3;margin-left:0;display:flex;align-items:center}.controls small{grid-column:3/5;justify-self:end}#rail{padding:0 12px 10px}.steps button{min-height:33px}#progress{height:20px}
 aside{height:490px;margin-top:14px;padding:15px;contain:unset;scroll-margin-top:10px}#query{font-size:16px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:0;min-height:0}#list button img{height:73px}.facts{grid-template-columns:1fr 1fr}#swap{display:none}#retry{cursor:pointer}#ring{pointer-events:none}button{touch-action:manipulation}#air{touch-action:none}#scene #air{user-select:none;-webkit-user-select:none}
-@media(min-width:530px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-height:480px){#scene{height:76vh}header{height:45px}} #views button{font-size:clamp(10px,3.1vw,14px)}#head{max-width:65%}#title{font-size:clamp(17px,5.1vw,26px)}#scene #legend{display:none}.tabs{flex-wrap:wrap}}</style>
+@media(min-width:530px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-height:480px){#scene{height:76vh}header{height:45px}} #views button{font-size:clamp(10px,3.1vw,14px)}#head{max-width:65%}#title{font-size:clamp(17px,5.1vw,26px)}#scene #legend{display:none}.tabs{flex-wrap:wrap}}@media(max-width:950px){.steps button{font-size:clamp(10px,2.8vw,13px);padding:3px 0}} </style>
 <main><header><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#113b54"/><path fill="#8cf0d5" d="M6 15l3-2 13 3 8-8 4-1-1 5-8 8 2 13-3 2-5-11-6 5v5l-3-1-4-5 1-2 5 1 5-7z"/></svg><b>云端小一</b><span>飞行体验 3.4</span><small class="push">3.4 · 图鉴机库</small><a class="push" href="./">返回首页</a></header>
 <div class="layout"><article><div id="scene"><div id="ring"></div><canvas id="sky"></canvas><canvas id="air"></canvas>
 <img id="still" hidden alt="飞机预览"><button id="picker">选机型 ↓</button><div id="head"><small id="maker"></small><h1 id="title"></h1></div>
@@ -484,13 +484,13 @@ function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.
 shader(gl.VERTEX_SHADER,`#version 300 es
 layout(location=0) in vec3 p;
 layout(location=1) in vec3 n;
-uniform vec3 pivot,angle,focus;
+uniform vec3 pivot,angle,focus;uniform float rotor,advance;
 uniform vec2 scale,offset,hinge;
 out vec3 localP;out vec3 normal;out float height;
 mat2 R(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec3 rot(vec3 v){v.yz=R(angle.x)*v.yz;v.xz=R(angle.y)*v.xz;v.xy=R(angle.z)*v.xy;return v;}
-vec3 fold(vec3 v){v.yz=R(hinge.x)*v.yz;v.xy=R(hinge.y)*v.xy;return v;}
-void main(){vec3 a=fold(p-pivot)+pivot;vec3 q=rot(a-focus);localP=a;normal=rot(fold(n));height=a.y;gl_Position=vec4(q.xy*scale+offset,-q.z*.009,1.);}`);
+vec3 fold(vec3 v){if(rotor!=0. && p.y>5.95)v.xz=R(rotor)*v.xz;v.yz=R(hinge.x)*v.yz;v.xy=R(hinge.y)*v.xy;return v;}
+void main(){vec3 a=fold(p-pivot)+pivot;a.x+=advance;vec3 q=rot(a-focus);localP=a;normal=rot(fold(n));height=a.y;gl_Position=vec4(q.xy*scale+offset,-q.z*.009,1.);}`);
 shader(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;
 in vec3 localP;
@@ -525,7 +525,7 @@ col=vec4(rgb,1.);
 
 }`);
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
-const U={};for(let k of ['pivot','angle','scale','offset','color','hinge','focus','count','info','rows[0]'])U[k]=gl.getUniformLocation(prog,k);
+const U={};for(let k of ['advance','rotor','pivot','angle','scale','offset','color','hinge','focus','count','info','rows[0]'])U[k]=gl.getUniformLocation(prog,k);
 const colors=[[.98,.99,1],[.095,.155,.21],[.66,.73,.84],[.085,.094,.118],[.86,.91,.97],[.41,.485,.59]];
 let id=15,cat=0,seq=0,meshes=[],mode=0,rot=.56,tilt=.29,zoom=1,gear=1,goal=1,fly=false,run=false,t=0,speed=1,prev=performance.now(),drag,tip=0,old=-1,dirty=true;
 function family(i){return i<10||i===29?'空客':i>=13&&i<=27?'波音':i===38?'特别收录':i===37?'直升机':i===11?'滑翔机':i===10?'安东诺夫':i===12?'ATR':i===30?'塞斯纳':i===39?'派珀':i===28?'英国宇航':i===35||i===36?'巴航工业':'庞巴迪'}
@@ -574,7 +574,7 @@ async function download(i,signal,compact){
  return compact?decode(new Uint8Array(raw)):raw
 }
 async function load(i){
-let token=++seq;id=i;home();list();$('msg').textContent='装载中…';
+let token=++seq;id=i;home();profile();list();$('msg').textContent='装载中…';
 let [name,key,L,W,legs,str]=models[i];$('title').textContent=name;$('maker').textContent=family(i)+'   /   '+(i===38?'FALCON':key);$('length').textContent=i===38?'—':L+' m';$('width').textContent=i===38?'—':W+' m';
 $('wheels').textContent=legs.length?legs.reduce((a,b)=>a+b[7]*2,0)+' / '+legs.length:'原模型';document.querySelector('[data-v="5"]').disabled=i===38;document.querySelector('[data-v="4"]').disabled=!legs.length;
 for(let m of meshes){gl.deleteVertexArray(m.va);m.buffers.forEach(b=>gl.deleteBuffer(b))}meshes=[];
@@ -604,6 +604,22 @@ function ramp(x,a,b){let u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u
 function view(i){mode=i;rot=[.56,0,Math.PI/2,0,.38,.79][i];tilt=[.29,0,0,Math.PI/2,-.19,.13][i];zoom=1;document.querySelectorAll('[data-v]').forEach((b,k)=>b.classList.toggle('on',k===i));if(i===4)goal=gear=1;dirty=true}
 function sync(){ $('scene').classList.toggle('fly',fly);$('play').textContent=run?'Ⅱ　暂停':fly?'▶　继续':'▶　开始试飞';$('gear').disabled=fly||!models[id][4].length;$('legend').textContent=fly?'演示航线　·　自动收放':'拖动旋转　·　滚轮缩放';dirty=true}
 function home(){fly=run=false;t=old=0;goal=gear=1;$('bubble').hidden=true;view(0);sync()}
+const gearShift=[[0.48,0.18],[0.6,0.13],[0.27,0.76],[0.61,0.34],[1.05,0.27],[1.12,0.36],[0.639,0.28],[1.37,0.39],[1.08,0.52],[1.04,0.21],[0,0],[0,0],[0.36,0.16],[0.2,0.34],[0.166,0.28],[0.54,0.36],[0,0.61],[1.02,0.32],[1.2,0.2],[0.56,0.53],[0.81,0.65],[0.5,0.43],[0.77,0.47],[0.9,0.48],[1.03,0.57],[1.19,0],[0.94,0.45],[1.04,0.26],[0.62,0.54],[0.82,0.26],[0.29,0.3],[0.82,0.47],[0.72,0.54],[0.74,0],[0.42,0],[0.72,0.2],[0.87,0.43],[0,0],[0,0],[0,0],[0.74,0.17]];
+const standard=[phases,times,lines].map(a=>a.slice());
+function profile(){
+ const data=id===37?[
+ ['启动','垂直起飞','悬停','巡航','悬停','垂直降落','停机'],
+ [0,4,12,15,45,48,56],
+ ['机长：旋翼启动，准备起飞。','机长：垂直上升。','机长：保持悬停。','机长：开始前飞。','机长：已到达停机坪上方。','机长：保持位置，垂直下降。','机长：安全着陆。']
+ ]:id===11?[
+ ['挂绳','牵引','爬升','脱钩','滑翔','着陆','滑回'],
+ [0,3,8,15,16,48,53],
+ ['机长：牵引绳已连接。','机长：牵引起飞。','机长：保持牵引爬升。','机长：释放牵引绳。','机长：现在开始自由滑翔。','机长：准备着陆。','机长：滑行结束。']
+ ]:standard;
+ [phases,times,lines].forEach((v,i)=>v.splice(0,v.length,...data[i]));
+ document.querySelectorAll('.steps button').forEach((e,i)=>e.textContent=phases[i]);
+ $('gear').hidden=id===37||id===11;
+}
 function seek(x){if(!fly){view(0);fly=true}t=x;old=-1;sync()}
 phases.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>seek(times[i]);document.querySelector('.steps').append(b)});
 $('progress').oninput=e=>seek(+e.target.value);$('play').onclick=()=>{if(!fly)seek(0);run=!run;sync()};$('home').onclick=()=>{home();shuffle34();list()};
@@ -630,29 +646,53 @@ air.onpointermove=e=>{
 };
 air.onpointercancel=air.onpointerup=air.onlostpointercapture=e=>{touches.delete(e.pointerId);resetGesture()};
 air.ondblclick=()=>view(0);
-function background(up,w,h,base){
+function background(up,w,h,base,ox){
 ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffffff55';
 for(let i=0;i<18;i++){let x=((i*.345-t*.043+10)%1.3-.15)*w,y=(.19+.51*((i*7)%19)/19+up*.27)*h,r=(i%5+3)*w*.008;ctx.beginPath();ctx.ellipse(x,y,2*r,.29*r,0,0,7);ctx.ellipse(x-r*.3,y-.07*r,r,.54*r,0,0,7);ctx.fill()}
 let y=base+up*h*.65;ctx.fillStyle='#749985';ctx.fillRect(0,y-12,w,h);ctx.fillStyle='#536878';ctx.fillRect(0,y,w,h);ctx.fillStyle='#dae5e6';ctx.fillRect(0,y+4,w,2);
-for(let x=-(t*94%125);x<w;x+=125)ctx.fillRect(x,y+26,63,4);
-ctx.fillStyle='rgba(15,35,51,'+.36*(1-up)+')';ctx.beginPath();ctx.ellipse(w*.5,y+7,w*.22,7,0,0,7);ctx.fill()}
+if(id===37){
+ const x=w*(.5+ox/2);ctx.save();ctx.strokeStyle='#fff5b3';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(x,y+10,w*.24,14,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff5b3';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText('H',x,y+16);ctx.restore()
+}else for(let x=-(t*94%125);x<w;x+=125)ctx.fillRect(x,y+26,63,4);
+if(up<.23){
+ const lift=ramp(up,0,.23);ctx.save();ctx.translate(w*(.5+ox/2+.06*lift),y+6);ctx.scale(w*(.25+.04*lift),8+11*lift);
+ const shade=ctx.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'#071727');shade.addColorStop(1,'#07172700');
+ ctx.globalAlpha=.58*(1-lift);ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }}
 function draw(){
 let w=air.width,h=air.height,ratio=w/h,legs=models[id][4],up=ramp(t,8,16)*(1-ramp(t,41,51)),turn=ramp(t,17,22)-ramp(t,31,36);
 let a=tilt,b=rot,c=0,focus=[0,0,0],off=0,ox=0,size=Math.max(49,ratio*21),phase=times.reduce((k,v,i)=>v<=t?i:k,0);
 if(fly){
  gear=1-ramp(t,9,12)+ramp(t,42,45);a=tilt-.26+up*(.24+.25*Math.sin(turn*Math.PI));b=rot-.34+turn*2.68;c=.24*(ramp(t,6,9)-ramp(t,12,16))-.12*(ramp(t,40,43)-ramp(t,47,50))+.06*(ramp(t,48,50)-ramp(t,51,53));
- size=Math.max(64,ratio*26)+up*16;ox=.18*Math.sin(t*.19);off=-.39+up*(.44+.085*Math.sin(t*.52));background(up,w,h,.695*h+(legs.length?legs[0][5]*-1:4)*w/size*zoom);
+ size=Math.max(64,ratio*26)+up*16;ox=.18*Math.sin(t*.19);off=-.39+up*(.44+.085*Math.sin(t*.52));if(id===37){
+ const r=(x,y)=>ramp(t,x,y);
+ up=r(4,12)-r(48,56);
+ gear=1;a=.12;b=.18+2.78*(r(28,32)-r(56,60));
+ c=-.08*(r(15,18)-r(25,28)+r(32,35)-r(42,45));
+ size=Math.max(68,ratio*34);ox=-.24+.48*(r(15,28)-r(32,45));off=-.39+up*.64;
+ }
+ background(up,w,h,.695*h+(id===37?4.5:legs.length?legs[0][5]*-1:4)*w/size*zoom,ox);
+ if(id===11&&t<16){
+ const x=9.72*Math.cos(b)+.55*Math.sin(a)*Math.sin(b),y=-.55*Math.cos(a);
+ const X=(.5+ox/2)*w+(x*Math.cos(c)-y*Math.sin(c))*w*zoom/size;
+ const Y=(.5-off/2)*h-(x*Math.sin(c)+y*Math.cos(c))*w*zoom/size;
+ const release=ramp(t,15,16),start=X+release*(w-X),end=Y-(w-X)*(.025+.13*ramp(t,3,10));
+ ctx.save();ctx.beginPath();ctx.moveTo(start,Y+(end-Y)*release+release*20);ctx.quadraticCurveTo((w+start)/2,(Y+end)/2+12*(1-ramp(t,0,4))+release*14,w+1,end);
+ ctx.strokeStyle='#473822';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#ffce51';ctx.lineWidth=1.7;ctx.stroke();ctx.restore()
+ }
  if(phase!==old&&$('talk').checked){$('bubble').textContent=lines[phase];$('bubble').hidden=false;tip=performance.now()+3100}
- $('legend').textContent=phases[phase]+'　·　自动收放';old=phase
+ $('legend').textContent=phases[phase]+(id===37?' · 直升机':id===11?' · 滑翔机':'　·　自动收放');old=phase
 }else if(mode===3)size=Math.max(48,ratio*54);
-else if(mode===4&&legs.length){let r=legs[id===10||[9,17,18].includes(id)?3:2];focus=[r[0],r[4]+.28*(r[1]-r[4]),r[2]];size=Math.max(r[6]*(r[7]*2.5+6),(r[1]-r[4]+r[6])*ratio*1.9)}
+else if(mode===4&&legs.length){let r=legs[id===10||[9,17,18].includes(id)?3:2];focus=[r[0]+gearShift[id][1],r[4]+.28*(r[1]-r[4]),r[2]];size=Math.max(r[6]*(r[7]*2.5+6),(r[1]-r[4]+r[6])*ratio*1.9)}
 let L=+models[id][2],unit=Math.max(L,+models[id][3])/40;
 if(!fly&&mode===5){let [d,y,w]=noses[id];focus=[(L/2-d)/unit,y/unit,0];size=(w||8.6)/unit*Math.max(1,ratio*.59);off=-.12}
 let groups=strips[id]||[];gl.uniform1i(U.count,groups.length);if(groups.length)gl.uniform4fv(U['rows[0]'],groups.flat());
 size/=zoom;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3f(U.angle,a,b,c);gl.uniform3fv(U.focus,focus);gl.uniform2f(U.offset,ox,off);gl.uniform2f(U.scale,2/size,2*ratio/size);
 for(let {j,k,c,va} of meshes){
  let r=legs[j],x=0,y=0;if(r){let u=ramp(1-gear,j?.105:0,j?.985:.88);if(u>=.96)continue;if(r[3])x=u*r[3]*1.623;else y=-1.58*u}
- gl.uniform3fv(U.pivot,r?r.slice(0,3):[0,0,0]);gl.uniform2f(U.hinge,x,y);gl.uniform4f(U.info,L,unit,id,k===6?1:k===7?2:0);gl.uniform3fv(U.color,colors[k>=6?1:k+(r?3:0)]);gl.bindVertexArray(va);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,0)}
+ gl.uniform1f(U.advance,r?gearShift[id][j===0?0:1]:0);const blade=id===37&&k===2&&fly;
+ gl.uniform1f(U.rotor,blade?22*(t<4?t*t/8:t<56?t-2:56-(60-t)**2/8):0);
+ gl.uniform3fv(U.pivot,blade?[2.936,0,0]:r?r.slice(0,3):[0,0,0]);gl.uniform2f(U.hinge,x,y);gl.uniform4f(U.info,L,unit,id,k===6?1:k===7?2:0);gl.uniform3fv(U.color,colors[k>=6?1:k+(r?3:0)]);gl.bindVertexArray(va);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,0)}
 $('gear').textContent=goal?'收起轮组':'放下轮组';$('state').textContent=!legs.length?'原装结构':gear===1?'已放下':gear===0?'已收起':Math.round(gear*100)+'% 展开';
 $('clock').textContent=(t===60?'01:00':'00:'+String(Math.floor(t)).padStart(2,'0'))+' / 01:00';$('progress').value=t;document.querySelectorAll('.steps button').forEach((e,i)=>e.classList.toggle('active',fly&&phase===i))
 }
@@ -662,6 +702,6 @@ function frame(now){let dt=Math.min(.09,(now-prev)/1000);prev=now;
  if(now>tip)$('bubble').hidden=true;
  if(dirty){dirty=false;draw()}requestAnimationFrame(frame)}
 new ResizeObserver(()=>{let d=Math.min(2,devicePixelRatio);air.width=sky.width=air.clientWidth*d;air.height=sky.height=air.clientHeight*d;dirty=true}).observe(air);
-load(15).catch(e=>$('msg').textContent=e.message);$('list').scrollTop=650;requestAnimationFrame(frame);
+load(({EC135:37,ASK21:11})[location.hash.slice(1)]??15).catch(e=>$('msg').textContent=e.message);$('list').scrollTop=650;requestAnimationFrame(frame);
 }
 </script></html>
