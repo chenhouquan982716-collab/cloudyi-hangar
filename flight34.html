@@ -1,0 +1,667 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="fetch" href="./fast34/15.bin" crossorigin><title>云端小一 · 飞行体验 3.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#142b42;font:14px "Microsoft YaHei UI",sans-serif}main{width:min(1440px,95%);margin:auto;padding-bottom:30px}header,.row,.bar,.tabs,.controls{display:flex;align-items:center;gap:10px}header{height:78px}header b{font-size:22px}header span{color:#64798b;border-left:1px solid #c7d1db;padding-left:16px;margin-left:6px}small,.num{font:12px Consolas,monospace;letter-spacing:.6px}.push{margin-left:auto}button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;padding:10px 13px;border-radius:9px;background:#eaf0f5;transition:.15s}button:hover{filter:brightness(.94);box-shadow:inset 0 0 0 1px #75bebd}button:disabled{opacity:.4;cursor:default}button.on{color:#fff;background:#163958}article,aside,section{border-radius:19px;background:white;border:1px solid #dae4ed;overflow:hidden} .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+#scene{height:clamp(410px,54vh,660px);position:relative;background:radial-gradient(ellipse at 60% 47%,#366788,#173954 63%,#112a41);color:white;overflow:hidden;isolation:isolate}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(#b6e8ff36 .75px,transparent 1px) 0 0/20px 20px;mask-image:linear-gradient(90deg,#000,transparent,#000)}
+#ring{position:absolute;width:min(62%,52vh);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #b1ddff21;border-radius:50%;outline:1px dashed #b1ddff25;outline-offset:-20px}
+#ring:after{content:"";position:absolute;inset:18%;border:1px solid #b1ddff17;border-radius:50%}
+#scene.fly{background:linear-gradient(#317ab5,#8dc9eb 59%,#deeff5 83%,#80a6bf)}.fly #ring,.fly:before{display:none}
+canvas,#sky{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#sky{display:none}.fly #sky{display:block}
+#head{position:absolute;left:24px;top:23px;pointer-events:none}#head small{color:#90f5df;font-weight:bold}h1{font:700 clamp(23px,2.8vw,39px) Arial,"Microsoft YaHei";margin:5px 0}
+#views{position:absolute;right:18px;top:20px;display:flex;gap:3px}#scene button{background:#0c253f88;color:#e5f4ff;font-size:13px;padding:9px 11px}#scene button.on{background:#b1f5e8;color:#113a47}
+#legend{position:absolute;bottom:20px;left:20px;color:#e1f1fe;font-size:12px;background:#10283d8f;padding:7px 11px;border-radius:8px}
+#tools{position:absolute;right:18px;bottom:17px}#bubble{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:18px;background:white;color:#173954;box-shadow:0 6px 21px #132a4022;pointer-events:none;white-space:nowrap}
+#msg{position:absolute;top:47%;width:100%;text-align:center;pointer-events:none} .controls{padding:16px 20px;flex-wrap:wrap}.primary{background:#08786f;color:white;font-weight:bold;min-width:118px}.controls label{font-size:13px;display:flex;align-items:center}input{accent-color:#08796d}
+#rail{padding:0 22px 16px}#progress{width:100%;margin:0;cursor:pointer}.steps{display:flex;justify-content:space-between}.steps button{background:none;color:#657b90;padding:5px 1px;font-size:12px}.steps .active{color:#047b68;font-weight:bold}
+aside{padding:19px;display:flex;flex-direction:column;min-height:0}h2{font-size:18px;margin:0}.count{font:13px Consolas;color:#097467}.tabs{gap:4px;margin:10px 0}.tabs button{flex:1;padding:8px 0;font-size:13px}#query{margin-top:15px;width:100%;background:#f0f5f8;border-radius:9px;padding:11px 12px}
+#list{height:0;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#bdcfdc transparent}#list button{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:600;padding:12px 11px;background:white;border-bottom:1px solid #eef2f5}#list button.on{color:#07685f;background:#dff6f0}#list small{color:#637e90}
+section{margin-top:16px;padding:21px 24px}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.facts div+div{border-left:1px solid #dbe4ec;padding-left:24px}.facts span{display:block;color:#63788c;font-size:13px}.facts strong{display:block;font-size:22px;margin-top:5px}
+p,details{color:#526c82;line-height:1.9}summary{cursor:pointer;color:#1a475e}pre{white-space:pre-wrap;overflow-wrap:anywhere}footer{padding:14px 5px;color:#697b89;font-size:12px}a{color:teal}
+@media(max-width:950px){.layout{grid-template-columns:1fr}aside{height:320px}#list{display:grid;grid-template-columns:repeat(2,1fr);align-content:start}.facts{grid-template-columns:1fr 1fr}.facts div+div{padding-left:8px}.facts strong{font-size:17px}}
+@media(max-width:640px){header{height:60px}header b{font-size:17px}header small,#legend{display:none}#views{left:12px;right:auto;top:78px}#head{top:12px;left:15px}#scene{height:355px}.controls{padding:11px;gap:5px}.controls button{padding:10px 8px;font-size:12px}.primary{min-width:88px}#scene button{padding:7px 5px;font-size:12px}#views{flex-wrap:wrap}#bubble{top:33%}aside{padding:12px}#list button{font-size:12px}#list small{font-size:10px}section{padding:15px}}
+#list{min-height:0}@media(min-width:951px){aside{contain:size;min-height:0} #list{flex:1 1 0}}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start;padding:2px 5px 2px 0}
+#list button{min-width:0;display:flex;flex-direction:column;gap:4px;background:#ecf2f7;border:1.5px solid transparent;padding:6px;font-size:13px}
+#list button.on{border-color:#169d91;background:#d1f3ed}
+#list button img{width:100%;height:62px;object-fit:contain;border-radius:7px;background:linear-gradient(150deg,#335c7d,#142f48)}
+#list button span{line-height:19px}#swap{font-size:12px;padding:7px 9px;color:#006b5f}
+@media(max-width:950px){aside{height:470px}#list{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}}
+@media(max-width:520px){header span{display:none}header{height:62px}.controls{flex-wrap:wrap}#scene{height:408px}#views{max-width:98%;display:flex;flex-wrap:wrap;right:auto;left:8px;top:96px}#scene button{padding:8px 7px;font-size:12px}}
+#picker{display:none}#still{position:absolute;width:80%;height:54%;top:22%;left:10%;object-fit:contain;pointer-events:none}#msg button{pointer-events:auto}#msg{top:auto;bottom:63px}#views button{border:none;border-radius:9px}header a{text-decoration:none}@media(max-width:950px),(pointer:coarse){#picker{display:block}header small{display:none}body{margin:0;background:#ecf2f6;color:#12334e}main{width:min(100%,750px);padding:0 12px calc(22px + env(safe-area-inset-bottom))}header{height:62px;gap:9px}header b{font-size:19px}header svg{width:30px}header a{font-weight:600;font-size:14px}header .push{margin-left:auto}header span{display:none}
+.layout{display:block}article,aside,.facts{border-radius:19px;overflow:hidden}#scene{height:clamp(300px,44vh,465px);min-height:0;background:radial-gradient(ellipse at 52% 48%,#406b88,#102943 78%)}#scene.fly{background:linear-gradient(#317ab5,#8dc9eb 59%,#deeff5 83%,#80a6bf)}
+#head{left:17px;top:16px}#head h1{font-size:25px;letter-spacing:.2px;margin-top:1px}#maker{font-size:11px}#views{position:static;display:grid;grid-template-columns:repeat(6,1fr);max-width:none;gap:3px;padding:8px;background:#132e47}#views button{color:#d0e1ef;background:#203f5a;font-size:13px;padding:0;min-height:41px}#views button.on{background:#93edda;color:#0d3b46}
+#legend{bottom:15px;left:11px;padding:5px;font-size:11px}#tools{right:10px;bottom:10px;display:flex;gap:4px}#tools button,#scene button{font-size:15px;padding:0 10px;min-width:36px;height:39px}
+#picker{position:absolute;right:14px;top:17px;color:#9cf2de;background:#0d273dbb;border:1px solid #6ed8cf88;font-size:13px!important}#bubble{font-size:12px;width:max-content;max-width:90%;padding:8px 12px;top:24%}#still{position:absolute;top:24%;height:52%;width:92%;left:4%;object-fit:contain;pointer-events:none}#msg{top:auto;bottom:58px;color:#b6f8ed;font-size:12px}#msg button{pointer-events:auto}
+.controls{display:grid;grid-template-columns:1.5fr 1.25fr 1.25fr .7fr;gap:5px;padding:12px}.controls button{padding:0 3px;font-size:13px;min-width:0;height:42px}.controls label{grid-column:1/3;margin-left:0;display:flex;align-items:center}.controls small{grid-column:3/5;justify-self:end}#rail{padding:0 12px 10px}.steps button{min-height:33px}#progress{height:20px}
+aside{height:490px;margin-top:14px;padding:15px;contain:unset;scroll-margin-top:10px}#query{font-size:16px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:0;min-height:0}#list button img{height:73px}.facts{grid-template-columns:1fr 1fr}#swap{display:none}#retry{cursor:pointer}#ring{pointer-events:none}button{touch-action:manipulation}#air{touch-action:none}#scene #air{user-select:none;-webkit-user-select:none}
+@media(min-width:530px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-height:480px){#scene{height:76vh}header{height:45px}} #views button{font-size:clamp(10px,3.1vw,14px)}#head{max-width:65%}#title{font-size:clamp(17px,5.1vw,26px)}#scene #legend{display:none}.tabs{flex-wrap:wrap}}</style>
+<main><header><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#113b54"/><path fill="#8cf0d5" d="M6 15l3-2 13 3 8-8 4-1-1 5-8 8 2 13-3 2-5-11-6 5v5l-3-1-4-5 1-2 5 1 5-7z"/></svg><b>云端小一</b><span>飞行体验 3.4</span><small class="push">3.4 · 图鉴机库</small><a class="push" href="./">返回首页</a></header>
+<div class="layout"><article><div id="scene"><div id="ring"></div><canvas id="sky"></canvas><canvas id="air"></canvas>
+<img id="still" hidden alt="飞机预览"><button id="picker">选机型 ↓</button><div id="head"><small id="maker"></small><h1 id="title"></h1></div>
+<div id="views"><button data-v="0" class="on">自由</button><button data-v="1">侧视</button><button data-v="2">正视</button><button data-v="3">俯视</button><button data-v="4">轮组特写</button><button data-v="5">风挡特写</button></div>
+<div id="legend">拖动旋转　·　滚轮缩放</div><div id="tools"><button id="minus">−</button> <button id="plus">＋</button> <button id="reset">复位</button></div><div id="msg">正在装载机库…</div><div id="bubble" hidden></div></div>
+<div class="controls"><button class="primary" id="play">▶　开始试飞</button><button id="home">返回机库</button><button id="gear">收起轮组</button><button id="speed">1×</button><label class="push"><input type="checkbox" id="talk" checked>机长提醒</label><small id="clock">00:00 / 01:00</small></div>
+<div id="rail"><input id="progress" aria-label="试飞进度" type="range" max="60" step=".05" value="0"><div class="steps"></div></div></article>
+<aside><div class="row"><h2>机型图鉴</h2><button id="swap" title="Ctrl + Shift + Y">换角度</button><span class="count push" id="count"></span></div><input type="search" id="query" placeholder="搜索型号，例如 737 或 A380"><div class="tabs"></div><div id="list"></div></aside></div>
+<section class="facts"><div><span>模型长度</span><strong id="length"></strong></div><div><span>横向跨度</span><strong id="width"></strong></div><div><span>起落架状态</span><strong id="state"></strong></div><div><span>轮胎数 / 支柱数</span><strong id="wheels"></strong></div></section>
+<section><h2>这一版可以体验什么？</h2><p>在试玩页按 Ctrl + Shift + Y 返回机库并打开机型图鉴，或者点击「换角度」。机型不变，预览角度每次更新。</p><p>点击「风挡特写」，拖动机头查看正面与侧窗。切到侧视可对比 A380 的双层窗列与 747 的短上层。优先使用原模型玻璃，缺失的窗列和风挡按机型近似补绘，未按具体航司逐窗校对。千年隼保留原模型。</p><p>41 款白机模型中，37 款带有独立收放的起落架。选中 737-800，点击「轮组特写」查看轮毂与减震支柱，再切到侧视，按「收起轮组」观察前轮与主轮的动作。换成 777-300 或 A380-800，可以对比不同轮组布局。</p><p>每次试飞 60 秒，点击阶段名称或拖动进度条可以跳转。试飞时起落架自动收放。ASK 21、EC135、千年隼和 PA-28 沿用原模型结构。所有机型共用演示航线，尺寸取自模型包，动作和轮组为简化模拟。网页版仅在页面中运行。</p>
+<details><summary>模型来源与许可</summary><p>模型源自 <a href="https://github.com/Flightradar24/fr24-3d-models/tree/dd53267690c6a4ecbb290a3acf0284333a5d68a9">Flightradar24 机库</a>。网格经过转换和简化，移除了涂装并增加轮组。千年隼由 Johnson Martin 制作，采用 CC BY 4.0。其余模型及本页程序按 GPL v2 提供。</p><pre>
+Many thanks to [FlightGear project](http://www.flightgear.org/) and  [FGMEMBERS repository](https://github.com/FGMEMBERS) 
+for providing 3D models of excellent quality.
+
+List of used aircrafts: 
+
+
+| Aircraft model            |                                                 |
+| -------------             |:-------------:                                  |
+| Boeing 737-600            | [link](https://github.com/FGMEMBERS/737NG)      |
+| Boeing 737-700            | [link](https://github.com/FGMEMBERS/737NG)      |
+| Boeing 737-800            | [link](https://github.com/FGMEMBERS/737-800)    |
+| Boeing 737-900            | [link](https://github.com/FGMEMBERS/737NG)      |
+| Boeing 747-400            | [link](https://github.com/FGMEMBERS/747-400)    |
+| Boeing 747-8i             | [link](https://github.com/FGMEMBERS/747-8i)     |
+| Boeing 757-200            | [link](https://github.com/FGMEMBERS/757-200)    |
+| Boeing 757-300            | [link](https://github.com/FGMEMBERS/757-200)    |
+| Boeing 767-200            | [link](https://github.com/FGMEMBERS/767)        |
+| Boeing 767-300            | [link](https://github.com/FGMEMBERS/767-300)    |
+| Boeing 767-400            | [link](https://github.com/FGMEMBERS/767)        |
+| Boeing 777-200            | [link](https://github.com/FGMEMBERS/777)        |
+| Boeing 777-300            | [link](https://github.com/FGMEMBERS/777)        |
+| Boeing 787-800            | [link](https://github.com/FGMEMBERS/787-8)      |
+| Boeing 787-900            | [link](https://github.com/FGMEMBERS/787-9)      |
+| Airbus A318               | [link](https://github.com/FGMEMBERS/A320-family)|
+| Airbus A319               | [link](https://github.com/FGMEMBERS/A320-family)|
+| Airbus A320               | [link](https://github.com/FGMEMBERS/A320-family)|
+| Airbus A321               | [link](https://github.com/FGMEMBERS/A320-family)|
+| Airbus A330-200           | [link](https://github.com/FGMEMBERS/A330-200)   |
+| Airbus A330-300           | [link](https://github.com/FGMEMBERS/A330-300)   |
+| Airbus A340-300           | [link](https://github.com/FGMEMBERS/A340-313X)  |
+| Airbus A340-600           | [link](https://github.com/FGMEMBERS/A340-600HGW)|
+| Airbus A350               | [link](https://github.com/FGMEMBERS/A350XWB)    |
+| Airbus A380               | [link](https://github.com/FGMEMBERS/A380-omega) |
+| ATR 42                    | [link](https://github.com/FGMEMBERS/ATR-42-500) |
+| Cessna Citation II        | [link](https://github.com/FGMEMBERS/Citation)   |
+| Piper PA-28               | [link](https://github.com/FGMEMBERS/Piper-PA-28)|
+| Bombardier CRJ700         | [link](https://github.com/FGMEMBERS/CRJ700-family)|
+| Bombardier CRJ900         | [link](https://github.com/FGMEMBERS/CRJ700-family)|
+| Embraer E170              | [link](https://github.com/FGMEMBERS/E-jet-family)|
+| Embraer E190              | [link](https://github.com/FGMEMBERS/E-jet-family)|
+| Bombardier CRJ700         | [link](https://github.com/FGMEMBERS/CRJ700-family)|
+| Eurocopter EC135          | [link](https://github.com/FGMEMBERS/ec135)      |
+| Millennium Falcon         | [link](https://sketchfab.com/models/bd3e54ac20ff4ade8ddd8043db75c1d1)|
+| AN-225 Mrija              | [link](https://github.com/FGMEMBERS/AN-225-Mrija)|
+| A300-600ST Beluga         | [link](https://github.com/FGMEMBERS/A300-600ST)|
+| Bombardier CS100          | [link](https://github.com/FGMEMBERS/CSeries)|
+| Bombardier CS300          | [link](https://github.com/FGMEMBERS/CSeries)|
+| Bombardier Dash 8 Q400    | [link](https://github.com/FGMEMBERS/Q400)|
+| BAe 146                   | [link](https://github.com/FGMEMBERS/Jumbolino)|
+| ASK 21                    | [link](https://github.com/FGMEMBERS/ASK21)|
+| Santa Claus               | [link](https://3dwarehouse.sketchup.com/model.html?id=cc022bd603e293864d0718bea75780c5)|
+
+# License
+
+Millenium Falcon is made by [Johnson Martin](https://sketchfab.com/Johnson-Martin) and licensed by [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Changes to model were made.
+
+Santa Claus model is made by [egis](https://3dwarehouse.sketchup.com/user.html?id=0189786303790230897228088&nav=models) and licensed by [3D Warehouse License](https://3dwarehouse.sketchup.com/tos.html#license)
+
+All other models are licensed under GPLv2
+
+</pre><pre>                    GNU GENERAL PUBLIC LICENSE
+                       Version 2, June 1991
+
+ Copyright (C) 1989, 1991 Free Software Foundation, Inc., <http://fsf.org/>
+ 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The licenses for most software are designed to take away your
+freedom to share and change it.  By contrast, the GNU General Public
+License is intended to guarantee your freedom to share and change free
+software--to make sure the software is free for all its users.  This
+General Public License applies to most of the Free Software
+Foundation's software and to any other program whose authors commit to
+using it.  (Some other Free Software Foundation software is covered by
+the GNU Lesser General Public License instead.)  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+this service if you wish), that you receive source code or can get it
+if you want it, that you can change the software or use pieces of it
+in new free programs; and that you know you can do these things.
+
+  To protect your rights, we need to make restrictions that forbid
+anyone to deny you these rights or to ask you to surrender the rights.
+These restrictions translate to certain responsibilities for you if you
+distribute copies of the software, or if you modify it.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must give the recipients all the rights that
+you have.  You must make sure that they, too, receive or can get the
+source code.  And you must show them these terms so they know their
+rights.
+
+  We protect your rights with two steps: (1) copyright the software, and
+(2) offer you this license which gives you legal permission to copy,
+distribute and/or modify the software.
+
+  Also, for each author's protection and ours, we want to make certain
+that everyone understands that there is no warranty for this free
+software.  If the software is modified by someone else and passed on, we
+want its recipients to know that what they have is not the original, so
+that any problems introduced by others will not reflect on the original
+authors' reputations.
+
+  Finally, any free program is threatened constantly by software
+patents.  We wish to avoid the danger that redistributors of a free
+program will individually obtain patent licenses, in effect making the
+program proprietary.  To prevent this, we have made it clear that any
+patent must be licensed for everyone's free use or not licensed at all.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                    GNU GENERAL PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. This License applies to any program or other work which contains
+a notice placed by the copyright holder saying it may be distributed
+under the terms of this General Public License.  The "Program", below,
+refers to any such program or work, and a "work based on the Program"
+means either the Program or any derivative work under copyright law:
+that is to say, a work containing the Program or a portion of it,
+either verbatim or with modifications and/or translated into another
+language.  (Hereinafter, translation is included without limitation in
+the term "modification".)  Each licensee is addressed as "you".
+
+Activities other than copying, distribution and modification are not
+covered by this License; they are outside its scope.  The act of
+running the Program is not restricted, and the output from the Program
+is covered only if its contents constitute a work based on the
+Program (independent of having been made by running the Program).
+Whether that is true depends on what the Program does.
+
+  1. You may copy and distribute verbatim copies of the Program's
+source code as you receive it, in any medium, provided that you
+conspicuously and appropriately publish on each copy an appropriate
+copyright notice and disclaimer of warranty; keep intact all the
+notices that refer to this License and to the absence of any warranty;
+and give any other recipients of the Program a copy of this License
+along with the Program.
+
+You may charge a fee for the physical act of transferring a copy, and
+you may at your option offer warranty protection in exchange for a fee.
+
+  2. You may modify your copy or copies of the Program or any portion
+of it, thus forming a work based on the Program, and copy and
+distribute such modifications or work under the terms of Section 1
+above, provided that you also meet all of these conditions:
+
+    a) You must cause the modified files to carry prominent notices
+    stating that you changed the files and the date of any change.
+
+    b) You must cause any work that you distribute or publish, that in
+    whole or in part contains or is derived from the Program or any
+    part thereof, to be licensed as a whole at no charge to all third
+    parties under the terms of this License.
+
+    c) If the modified program normally reads commands interactively
+    when run, you must cause it, when started running for such
+    interactive use in the most ordinary way, to print or display an
+    announcement including an appropriate copyright notice and a
+    notice that there is no warranty (or else, saying that you provide
+    a warranty) and that users may redistribute the program under
+    these conditions, and telling the user how to view a copy of this
+    License.  (Exception: if the Program itself is interactive but
+    does not normally print such an announcement, your work based on
+    the Program is not required to print an announcement.)
+
+These requirements apply to the modified work as a whole.  If
+identifiable sections of that work are not derived from the Program,
+and can be reasonably considered independent and separate works in
+themselves, then this License, and its terms, do not apply to those
+sections when you distribute them as separate works.  But when you
+distribute the same sections as part of a whole which is a work based
+on the Program, the distribution of the whole must be on the terms of
+this License, whose permissions for other licensees extend to the
+entire whole, and thus to each and every part regardless of who wrote it.
+
+Thus, it is not the intent of this section to claim rights or contest
+your rights to work written entirely by you; rather, the intent is to
+exercise the right to control the distribution of derivative or
+collective works based on the Program.
+
+In addition, mere aggregation of another work not based on the Program
+with the Program (or with a work based on the Program) on a volume of
+a storage or distribution medium does not bring the other work under
+the scope of this License.
+
+  3. You may copy and distribute the Program (or a work based on it,
+under Section 2) in object code or executable form under the terms of
+Sections 1 and 2 above provided that you also do one of the following:
+
+    a) Accompany it with the complete corresponding machine-readable
+    source code, which must be distributed under the terms of Sections
+    1 and 2 above on a medium customarily used for software interchange; or,
+
+    b) Accompany it with a written offer, valid for at least three
+    years, to give any third party, for a charge no more than your
+    cost of physically performing source distribution, a complete
+    machine-readable copy of the corresponding source code, to be
+    distributed under the terms of Sections 1 and 2 above on a medium
+    customarily used for software interchange; or,
+
+    c) Accompany it with the information you received as to the offer
+    to distribute corresponding source code.  (This alternative is
+    allowed only for noncommercial distribution and only if you
+    received the program in object code or executable form with such
+    an offer, in accord with Subsection b above.)
+
+The source code for a work means the preferred form of the work for
+making modifications to it.  For an executable work, complete source
+code means all the source code for all modules it contains, plus any
+associated interface definition files, plus the scripts used to
+control compilation and installation of the executable.  However, as a
+special exception, the source code distributed need not include
+anything that is normally distributed (in either source or binary
+form) with the major components (compiler, kernel, and so on) of the
+operating system on which the executable runs, unless that component
+itself accompanies the executable.
+
+If distribution of executable or object code is made by offering
+access to copy from a designated place, then offering equivalent
+access to copy the source code from the same place counts as
+distribution of the source code, even though third parties are not
+compelled to copy the source along with the object code.
+
+  4. You may not copy, modify, sublicense, or distribute the Program
+except as expressly provided under this License.  Any attempt
+otherwise to copy, modify, sublicense or distribute the Program is
+void, and will automatically terminate your rights under this License.
+However, parties who have received copies, or rights, from you under
+this License will not have their licenses terminated so long as such
+parties remain in full compliance.
+
+  5. You are not required to accept this License, since you have not
+signed it.  However, nothing else grants you permission to modify or
+distribute the Program or its derivative works.  These actions are
+prohibited by law if you do not accept this License.  Therefore, by
+modifying or distributing the Program (or any work based on the
+Program), you indicate your acceptance of this License to do so, and
+all its terms and conditions for copying, distributing or modifying
+the Program or works based on it.
+
+  6. Each time you redistribute the Program (or any work based on the
+Program), the recipient automatically receives a license from the
+original licensor to copy, distribute or modify the Program subject to
+these terms and conditions.  You may not impose any further
+restrictions on the recipients' exercise of the rights granted herein.
+You are not responsible for enforcing compliance by third parties to
+this License.
+
+  7. If, as a consequence of a court judgment or allegation of patent
+infringement or for any other reason (not limited to patent issues),
+conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot
+distribute so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you
+may not distribute the Program at all.  For example, if a patent
+license would not permit royalty-free redistribution of the Program by
+all those who receive copies directly or indirectly through you, then
+the only way you could satisfy both it and this License would be to
+refrain entirely from distribution of the Program.
+
+If any portion of this section is held invalid or unenforceable under
+any particular circumstance, the balance of the section is intended to
+apply and the section as a whole is intended to apply in other
+circumstances.
+
+It is not the purpose of this section to induce you to infringe any
+patents or other property right claims or to contest validity of any
+such claims; this section has the sole purpose of protecting the
+integrity of the free software distribution system, which is
+implemented by public license practices.  Many people have made
+generous contributions to the wide range of software distributed
+through that system in reliance on consistent application of that
+system; it is up to the author/donor to decide if he or she is willing
+to distribute software through any other system and a licensee cannot
+impose that choice.
+
+This section is intended to make thoroughly clear what is believed to
+be a consequence of the rest of this License.
+
+  8. If the distribution and/or use of the Program is restricted in
+certain countries either by patents or by copyrighted interfaces, the
+original copyright holder who places the Program under this License
+may add an explicit geographical distribution limitation excluding
+those countries, so that distribution is permitted only in or among
+countries not thus excluded.  In such case, this License incorporates
+the limitation as if written in the body of this License.
+
+  9. The Free Software Foundation may publish revised and/or new versions
+of the General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+Each version is given a distinguishing version number.  If the Program
+specifies a version number of this License which applies to it and "any
+later version", you have the option of following the terms and conditions
+either of that version or of any later version published by the Free
+Software Foundation.  If the Program does not specify a version number of
+this License, you may choose any version ever published by the Free Software
+Foundation.
+
+  10. If you wish to incorporate parts of the Program into other free
+programs whose distribution conditions are different, write to the author
+to ask for permission.  For software which is copyrighted by the Free
+Software Foundation, write to the Free Software Foundation; we sometimes
+make exceptions for this.  Our decision will be guided by the two goals
+of preserving the free status of all derivatives of our free software and
+of promoting the sharing and reuse of software generally.
+
+                            NO WARRANTY
+
+  11. BECAUSE THE PROGRAM IS LICENSED FREE OF CHARGE, THERE IS NO WARRANTY
+FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW.  EXCEPT WHEN
+OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES
+PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED
+OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.  THE ENTIRE RISK AS
+TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU.  SHOULD THE
+PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING,
+REPAIR OR CORRECTION.
+
+  12. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY AND/OR
+REDISTRIBUTE THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES,
+INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING
+OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED
+TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY
+YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER
+PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGES.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+convey the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    {description}
+    Copyright (C) {year}  {fullname}
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License along
+    with this program; if not, write to the Free Software Foundation, Inc.,
+    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+
+Also add information on how to contact you by electronic and paper mail.
+
+If the program is interactive, make it output a short notice like this
+when it starts in an interactive mode:
+
+    Gnomovision version 69, Copyright (C) year name of author
+    Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, the commands you use may
+be called something other than `show w' and `show c'; they could even be
+mouse-clicks or menu items--whatever suits your program.
+
+You should also get your employer (if you work as a programmer) or your
+school, if any, to sign a "copyright disclaimer" for the program, if
+necessary.  Here is a sample; alter the names:
+
+  Yoyodyne, Inc., hereby disclaims all copyright interest in the program
+  `Gnomovision' (which makes passes at compilers) written by James Hacker.
+
+  {signature of Ty Coon}, 1 April 1989
+  Ty Coon, President of Vice
+
+This General Public License does not permit incorporating your program into
+proprietary programs.  If your program is a subroutine library, you may
+consider it more useful to permit linking proprietary applications with the
+library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.
+</pre></details></section><footer>云端小一　/　桌宠 3.4 浏览器试玩</footer></main>
+<script>
+// nose station, height and view width in model metres
+const noses=[[2.3,.2],[2.3,.2],[2.3,.25],[2.3,.45],[2.4,.4],[2.4,.6],[5.5,.05],[2.9,-.35],[2.7,.3],[3,-1.6],[7,3.2],[1.8,.18,4],[1.7,-.1,5],[5.9,-.6],[2.3,-.6],[2.3,-.6],[2.3,-.6],[5.5,1.7],[5.5,1.85],[2,-.1],[2,-.1],[2,0],[2,0],[2.5,0],[2.2,0],[2.2,0],[2.35,0],[2.8,0],[2.8,-.1],[2.5,-2],[2.6,0,4],[2.4,.35],[2.4,.35],[2.2,0],[2.2,0],[2.4,.2],[2.4,0],[3,.4,5],[4,0],[2.2,.7,3.6],[2.3,-.3]];
+// start, end, number of openings, centre height
+const strips={
+4:[[7.3,15.65,17,.03],[18.2,31.4,27,.03],[34.3,45.55,23,.03]],
+5:[[7.3,16.7,19,.23],[19.4,34.6,30,.23],[37.6,49.8,25,.23]],
+7:[[7.6,19.8,25,-.46],[22.6,32.8,21,-.46],[35.7,44.3,18,-.46],[47,61.2,29,-.46]],
+9:[[7.6,16.8,17,-3.06],[20,30.4,19,-3.06],[33.5,40.4,13,-3.06],[43.6,55.2,21,-3.06],[58,62,8,-3.06],
+[12.3,19,13,-.02],[22.2,37.1,27,-.02],[40.5,51.7,21,-.02],[55,58,6,-.02]],
+17:[[4.9,8.1,7,-1.55],[11,20.4,19,-1.55],[23.3,33.5,21,-1.55],[36.5,44.1,16,-1.55],[47,57.7,22,-1.55],[8.1,14.15,13,1.64],[16.6,21.6,11,1.64]],
+18:[[4.9,8.1,7,-1.4],[11,23.7,26,-1.4],[26.7,37,21,-1.4],[40,47.6,16,-1.4],[50.6,63,25,-1.4],[8.1,15.7,16,1.79],[18.2,25.3,15,1.79]],
+21:[[6.5,17,21,-.36],[19,24.5,12,-.36],[27.5,38,21,-.36]],
+24:[[7.9,15.1,15,-.28],[18,30.3,25,-.28],[33.4,41,16,-.28],[44,51.1,15,-.28]],
+27:[[7.9,16.4,16,.02],[19.5,33.1,25,.02],[36.4,51.2,27,.02]]
+};
+
+const models=[["A318","A318","31.71","33.91",[[13.690191268920898,-2.7675414085388184,0,0,-4.794998645782471,-5.202488899230957,0.40749040246009827,1],[-1.0290180444717407,-1.5496010780334473,-4.482453346252441,-1,-4.648080348968506,-5.202488899230957,0.5544087290763855,1],[-1.0290180444717407,-1.5496011972427368,4.482453346252441,1,-4.648080348968506,-5.202488899230957,0.5544087290763855,1]]],["A319","A319","33.89","33.91",[[14.631365776062012,-2.8016483783721924,0,0,-4.814416408538818,-5.221906661987305,0.40749040246009827,1],[-0.38519611954689026,-1.5164700746536255,-4.482453346252441,-1,-4.6674981117248535,-5.221906661987305,0.5544087290763855,1],[-0.38519611954689026,-1.516469955444336,4.482453346252441,1,-4.6674981117248535,-5.221906661987305,0.5544087290763855,1]]],["A320","A320","38.27","33.91",[[15.600000381469727,-2.400801658630371,0,0,-4.368226051330566,-4.78153133392334,0.41330546140670776,1],[-1.7999999523162842,-2.2600619792938232,-1.3901227712631226,-1,-4.219211101531982,-4.78153133392334,0.562320351600647,1],[-1.7999999523162842,-2.244070529937744,1.3901227712631226,1,-4.219211101531982,-4.78153133392334,0.562320351600647,1]]],["A321","A321","44.52","33.91",[[15.600000381469727,-1.8918672800064087,0,0,-3.58194899559021,-3.93723201751709,0.3552830219268799,1],[-0.891248881816864,-1.0069810152053833,-3.4141957759857178,-1,-3.4538538455963135,-3.93723201751709,0.48337826132774353,1],[-0.891248881816864,-1.0069810152053833,3.4141957759857178,1,-3.4538538455963135,-3.93723201751709,0.48337826132774353,1]]],["A330-200","A332","58.36","59.91",[[15.196394920349121,-2.171455144882202,0,0,-3.683187484741211,-3.9898974895477295,0.30671006441116333,1],[-0.689333975315094,-1.218446969985962,-3.565347909927368,-1,-3.5726048946380615,-3.9898974895477295,0.41729259490966797,2],[-0.689333975315094,-1.2184500694274902,3.565347909927368,1,-3.5726048946380615,-3.9898974895477295,0.41729259490966797,2]]],["A330-300","A333","63.05","59.91",[[15.600000381469727,-1.9650681018829346,0,0,-3.3726930618286133,-3.664128303527832,0.2914353609085083,1],[-1.0545598268508911,-1.0253174304962158,-3.3877875804901123,-1,-3.267617702484131,-3.664128303527832,0.3965107202529907,2],[-1.0545598268508911,-1.0253145694732666,3.3877875804901123,1,-3.267617702484131,-3.664128303527832,0.3965107202529907,2]]],["A340-300","A343","66.94","60.19",[[15.600000381469727,-1.745448350906372,0,0,-3.385157823562622,-3.6596574783325195,0.2744995653629303,1],[-1.7999999523162842,-1.3524523973464966,-3.1909172534942627,-1,-3.2861886024475098,-3.6596574783325195,0.3734687864780426,2],[-1.7999999523162842,-1.3166890144348145,3.1909172534942627,1,-3.2861886024475098,-3.6596574783325195,0.3734687864780426,2],[-2.5469374656677246,-2.3138837814331055,0,0,-3.2861886024475098,-3.6596574783325195,0.3734687864780426,1]]],["A340-600","A346","77.12","63.5",[[15.600000381469727,-1.8236494064331055,0,0,-2.889545440673828,-3.127810478210449,0.2382650375366211,1],[-1.190560221672058,-1.2373218536376953,-2.769709587097168,-1,-2.803640365600586,-3.127810478210449,0.3241701126098633,2],[-1.190560221672058,-1.2373836040496826,2.769709587097168,1,-2.803640365600586,-3.127810478210449,0.3241701126098633,2],[-2.4483401775360107,-1.8905072212219238,0,0,-2.803640365600586,-3.127810478210449,0.3241701126098633,2]]],["A350-900","A359","67.02","64.75",[[15.600000381469727,-1.9390027523040771,0,0,-3.399111032485962,-3.6732828617095947,0.2741718888282776,1],[-1.5985676050186157,-1.1973774433135986,-3.1632349491119385,-1,-3.300259828567505,-3.6732828617095947,0.37302297353744507,2],[-1.5985676050186157,-1.1973774433135986,3.1632349491119385,1,-3.300259828567505,-3.6732828617095947,0.37302297353744507,2]]],["A380-800","A380","72.68","79.79",[[14.209900856018066,-2.994642496109009,0,0,-4.257416248321533,-4.48770809173584,0.23029202222824097,1],[-0.8406316637992859,-2.445187568664551,-3.1231985092163086,-1,-4.1743855476379395,-4.48770809173584,0.3133224844932556,2],[-2.8928937911987305,-3.2066595554351807,-1.0527634620666504,-1,-4.1743855476379395,-4.48770809173584,0.3133224844932556,3],[-0.8406316637992859,-2.4423272609710693,3.1231985092163086,1,-4.1743855476379395,-4.48770809173584,0.3133224844932556,2],[-2.8928937911987305,-3.206573486328125,1.0527634620666504,1,-4.1743855476379395,-4.48770809173584,0.3133224844932556,3]]],["An-225","AN225","82.18","87.92",[[13.459872245788574,-1.5539374351501465,-0.6824385523796082,0,-2.5811784267425537,-2.768439531326294,0.18726114928722382,1],[13.459872245788574,-1.5539376735687256,0.6824385523796082,0,-2.5811784267425537,-2.768439531326294,0.18726114928722382,1],[-2.683375835418701,-1.381556510925293,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-2.1254138946533203,-1.5142462253570557,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-1.5674521923065186,-1.6255040168762207,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-1.0094904899597168,-1.6285018920898438,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-0.4515286684036255,-1.6285018920898438,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[0.10643312335014343,-1.6285018920898438,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[0.6643949151039124,-1.6285018920898438,-1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-2.683375835418701,-1.3815569877624512,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-2.1254138946533203,-1.5142464637756348,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-1.5674521923065186,-1.6255042552947998,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-1.0094904899597168,-1.6285021305084229,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[-0.4515286684036255,-1.628502368927002,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[0.10643312335014343,-1.628502368927002,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1],[0.6643949151039124,-1.628502368927002,1.596906304359436,0,-2.513662338256836,-2.768439531326294,0.25477707386016846,1]]],["ASK21","ASK21","8.33","16.91",[]],["ATR42","ATR42","22.77","27.69",[[12.038743019104004,-2.4432740211486816,0,0,-4.135342121124268,-4.577032089233398,0.4416901469230652,1],[-0.5635969638824463,-1.6552870273590088,-2.2448537349700928,0,-3.976093053817749,-4.577032089233398,0.6009389758110046,1],[-0.5635969638824463,-1.6553449630737305,2.2448537349700928,0,-3.976093053817749,-4.577032089233398,0.6009389758110046,1]]],["737-600","B736","36.64","34.85",[[15.600000381469727,-2.1019442081451416,0,0,-5.0046162605285645,-5.43630838394165,0.4316921532154083,1],[-1.7999999523162842,-2.424579620361328,-3.1222708225250244,-1,-4.848972320556641,-5.43630838394165,0.5873362421989441,1],[-1.7999999523162842,-2.4198246002197266,3.1222708225250244,1,-4.848972320556641,-5.43630838394165,0.5873362421989441,1]]],["737-700","B737","34.93","34.85",[[14.640000343322754,-3.3302512168884277,0,0,-5.076432704925537,-5.472023963928223,0.3955911695957184,1],[-1.1649012565612793,-2.4674317836761475,-3.2751216888427734,-1,-4.933804512023926,-5.472023963928223,0.5382192730903625,1],[-1.1649012565612793,-2.4674317836761475,3.2751216888427734,1,-4.933804512023926,-5.472023963928223,0.5382192730903625,1]]],["737-800","B738","39.42","35.69",[[15.600000381469727,-1.7813042402267456,0,0,-4.677584171295166,-5.078832149505615,0.40124809741973877,1],[-1.1558194160461426,-2.169286012649536,-2.9020800590515137,-1,-4.53291654586792,-5.078832149505615,0.5459157824516296,1],[-1.1558194160461426,-2.169285774230957,2.9020800590515137,1,-4.53291654586792,-5.078832149505615,0.5459157824516296,1]]],["737-900","B739","40.62","34.85",[[15.600000381469727,-2.842825174331665,0,0,-4.539194107055664,-4.928588390350342,0.3893943727016449,1],[-1.7999999523162842,-2.111492156982422,-2.8163466453552246,-1,-4.398799896240234,-4.928588390350342,0.5297882556915283,1],[-1.7999999523162842,-2.111492156982422,2.8163466453552246,1,-4.398799896240234,-4.928588390350342,0.5297882556915283,1]]],["747-400","B744","70.94","65.42",[[15.600000381469727,-2.3950870037078857,0,0,-3.6090779304504395,-3.8680996894836426,0.25902169942855835,1],[-1.1374683380126953,-1.9428194761276245,-3.1012122631073,-1,-3.5156891345977783,-3.8680996894836426,0.3524104952812195,2],[-3.209641933441162,-2.2307722568511963,-1.1840991973876953,-1,-3.5156891345977783,-3.8680996894836426,0.3524104952812195,2],[-1.1374683380126953,-1.9428197145462036,3.1012122631073,1,-3.5156891345977783,-3.8680996894836426,0.3524104952812195,2],[-3.209641933441162,-2.230769395828247,1.1840991973876953,1,-3.5156891345977783,-3.8680996894836426,0.3524104952812195,2]]],["747-8i","B748","76.55","68.4",[[15.600000381469727,-2.1767237186431885,0,0,-3.266463041305542,-3.506502151489258,0.2400391846895218,1],[-0.6569562554359436,-1.2705882787704468,-2.87393856048584,-1,-3.1799182891845703,-3.506502151489258,0.3265839219093323,2],[-3.1063356399536133,-1.9891810417175293,-1.0973219871520996,-1,-3.1799182891845703,-3.506502151489258,0.3265839219093323,2],[-0.6569562554359436,-1.2705919742584229,2.87393856048584,1,-3.1799182891845703,-3.506502151489258,0.3265839219093323,2],[-3.1063356399536133,-1.9892041683197021,1.0973219871520996,1,-3.1799182891845703,-3.506502151489258,0.3265839219093323,2]]],["757-200","B752","46.34","38.36",[[15.600000381469727,-1.241051197052002,0,0,-3.7446224689483643,-4.141148090362549,0.39652568101882935,1],[-1.7999999523162842,-1.213335633277893,-3.159257650375366,-1,-3.6016573905944824,-4.141148090362549,0.5394906997680664,2],[-1.7999999523162842,-1.2126559019088745,3.159257650375366,1,-3.6016573905944824,-4.141148090362549,0.5394906997680664,2]]],["757-300","B753","53.45","37.2",[[15.600000381469727,-1.0835683345794678,0,0,-3.254816770553589,-3.5985960960388184,0.34377923607826233,1],[-1.7999999523162842,-1.054065227508545,-2.7390084266662598,-1,-3.130869150161743,-3.5985960960388184,0.46772685647010803,2],[-1.7999999523162842,-1.0483804941177368,2.7390084266662598,1,-3.130869150161743,-3.5985960960388184,0.46772685647010803,2]]],["767-200","B762","50.37","46.31",[[15.600000381469727,-2.6907474994659424,0,0,-4.093726634979248,-4.458527088165283,0.36480048298835754,1],[-1.5319833755493164,-1.7732086181640625,-3.700615406036377,-1,-3.9621999263763428,-4.458527088165283,0.4963271915912628,2],[-1.5319833755493164,-1.7727742195129395,3.700615406036377,1,-3.9621999263763428,-4.458527088165283,0.4963271915912628,2]]],["767-300","B763","55.2","46.31",[[15.600000381469727,-2.399421215057373,0,0,-3.6822738647460938,-4.0151543617248535,0.332880437374115,1],[-1.5554348230361938,-1.5626068115234375,-3.3768115043640137,-1,-3.562255859375,-4.0151543617248535,0.4528985619544983,2],[-1.5554348230361938,-1.562205195426941,3.3768115043640137,1,-3.562255859375,-4.0151543617248535,0.4528985619544983,2]]],["767-400","B764","61.06","51.78",[[15.600000381469727,-2.487541675567627,0,0,-3.662003755569458,-3.962937355041504,0.30093351006507874,1],[-1.3168686628341675,-1.6072016954421997,-3.0527350902557373,-1,-3.55350399017334,-3.962937355041504,0.4094333350658417,2],[-1.3168686628341675,-1.606850266456604,3.0527350902557373,1,-3.55350399017334,-3.962937355041504,0.4094333350658417,2]]],["777-200","B772","64.43","60.72",[[15.600000381469727,-2.150529623031616,0,0,-3.6051979064941406,-3.9154882431030273,0.31029024720191956,1],[-1.7999999523162842,-1.149964451789856,-3.402141809463501,-1,-3.4933247566223145,-3.9154882431030273,0.42216357588768005,3],[-1.7999999523162842,-1.1499645709991455,3.402141809463501,1,-3.4933247566223145,-3.9154882431030273,0.42216357588768005,3]]],["777-300","B773","74.38","60.72",[[15.600000381469727,-1.8985202312469482,0,0,-3.124990224838257,-3.3937721252441406,0.2687819302082062,1],[-1.6025276184082031,-1.0140736103057861,-2.947028875350952,-1,-3.0280823707580566,-3.3937721252441406,0.3656896948814392,3],[-1.6025276184082031,-1.0140810012817383,2.947028875350952,1,-3.0280823707580566,-3.3937721252441406,0.3656896948814392,3]]],["787-8","B788","56.68","59.6",[[14.835704803466797,-2.293750286102295,0,0,-3.6052751541137695,-3.9135804176330566,0.30830538272857666,1],[-1.2168456315994263,-1.2250334024429321,-3.288590669631958,-1,-3.494117259979248,-3.9135804176330566,0.4194630980491638,2],[-1.2168456315994263,-1.2179752588272095,3.288590669631958,1,-3.494117259979248,-3.9135804176330566,0.4194630980491638,2]]],["787-9","B789","65.9","59.6",[[15.600000381469727,-2.0752289295196533,0,0,-3.2619857788085938,-3.5408172607421875,0.2788315713405609,1],[-0.8326252102851868,-1.1086844205856323,-2.97420334815979,-1,-3.161454677581787,-3.5408172607421875,0.37936267256736755,2],[-0.8326252102851868,-1.1040953397750854,2.97420334815979,1,-3.161454677581787,-3.5408172607421875,0.37936267256736755,2]]],["BAe146","BAE146","28.31","26.17",[[14.640000343322754,-2.9214110374450684,0,0,-4.579989910125732,-5.012006759643555,0.4320169687271118,1],[-1.7999999523162842,-2.1144285202026367,-1.8989756107330322,-1,-4.424228668212891,-5.012006759643555,0.5877781510353088,1],[-1.7999999523162842,-2.1144344806671143,1.8989756107330322,1,-4.424228668212891,-5.012006759643555,0.5877781510353088,1]]],["A300-600ST","BELUGA","55.54","45.06",[[15.600000381469727,-3.069333791732788,0,0,-4.1345953941345215,-4.465437889099121,0.33084264397621155,1],[-0.6521785855293274,-1.7044087648391724,-3.456968069076538,-1,-4.0153117179870605,-4.465437889099121,0.4501260221004486,2],[-0.6521785855293274,-1.704438328742981,3.456968069076538,1,-4.0153117179870605,-4.465437889099121,0.4501260221004486,2]]],["Citation-II","CITATION","14.48","15.62",[[13.571523666381836,-2.7430291175842285,0,0,-5.173841953277588,-5.813790798187256,0.6399487853050232,1],[-1.6686300039291382,-2.3986330032348633,-4.353393077850342,-1,-4.943112373352051,-5.813790798187256,0.8706786036491394,1],[-1.6686300039291382,-2.3986330032348633,4.353393077850342,1,-4.943112373352051,-5.813790798187256,0.8706786036491394,1]]],["CRJ700","CRJ700","32.46","23.29",[[14.640000343322754,-1.7099168300628662,0,0,-3.6021761894226074,-3.9789600372314453,0.37678372859954834,1],[-1.7999999523162842,-1.5369482040405273,-2.7726433277130127,-1,-3.4663290977478027,-3.9789600372314453,0.5126309394836426,1],[-1.7999999523162842,-1.536948323249817,2.7726433277130127,1,-3.4663290977478027,-3.9789600372314453,0.5126309394836426,1]]],["CRJ900","CRJ900","36.36","23.91",[[15.600000381469727,-1.5268402099609375,0,0,-3.1454086303710938,-3.481778144836426,0.3363696336746216,1],[-1.7999999523162842,-1.3803402185440063,-2.475247621536255,-1,-3.024132251739502,-3.481778144836426,0.4576457738876343,1],[-1.7999999523162842,-1.3803402185440063,2.475247621536255,1,-3.024132251739502,-3.481778144836426,0.4576457738876343,1]]],["CS100","CS100","35.02","34.59",[[14.640000343322754,-2.5433061122894287,0,0,-4.5912556648254395,-4.985830307006836,0.39457452297210693,1],[0.07892632484436035,-1.5758764743804932,-3.8378069400787354,-1,-4.448994159698486,-4.985830307006836,0.5368360877037048,1],[0.07892632484436035,-1.5758776664733887,3.8378069400787354,1,-4.448994159698486,-4.985830307006836,0.5368360877037048,1]]],["CS300","CS300","38.17","35.17",[[15.600000381469727,-2.2331185340881348,0,0,-4.189239501953125,-4.603627681732178,0.4143882691860199,1],[0.17327743768692017,-1.4636340141296387,-3.521089792251587,-1,-4.039834022521973,-4.603627681732178,0.5637935400009155,1],[0.17327743768692017,-1.4636341333389282,3.521089792251587,1,-4.039834022521973,-4.603627681732178,0.5637935400009155,1]]],["E170","E170","29.8","25.56",[[14.338469505310059,-2.3810200691223145,0,0,-4.826867580413818,-5.237283706665039,0.4104160964488983,1],[-1.1411006450653076,-1.8142772912979126,-3.557046890258789,-1,-4.678894519805908,-5.237283706665039,0.5583892464637756,1],[-1.1411006450653076,-1.8142787218093872,3.557046890258789,1,-4.678894519805908,-5.237283706665039,0.5583892464637756,1]]],["E190","E190","35.83","28.2",[[14.640000343322754,-2.5539357662200928,0,0,-4.300381660461426,-4.641726970672607,0.34134525060653687,1],[-1.5492157936096191,-2.396812677383423,-1.656712293624878,-1,-4.177311897277832,-4.641726970672607,0.4644152820110321,1],[-1.5492157936096191,-2.425715684890747,1.656712293624878,1,-4.177311897277832,-4.641726970672607,0.4644152820110321,1]]],["EC135","HELI","11.84","10.1",[]],["千年隼","MILLENNIUM_FALCON","14.18","10.17",[]],["PA-28","PA28","7.15","10.55",[]],["Q400","Q400","32.59","28.45",[[14.640000343322754,-2.4954833984375,0,0,-3.4455432891845703,-3.820824146270752,0.3752807676792145,1],[-1.0800000429153442,-0.830578625202179,-5.2776923179626465,0,-3.3102381229400635,-3.820824146270752,0.5105860829353333,1],[-1.0800000429153442,-0.8305783867835999,5.2776923179626465,0,-3.3102381229400635,-3.820824146270752,0.5105860829353333,1]]]];
+const $=s=>document.getElementById(s),air=$('air'),sky=$('sky'),ctx=sky.getContext('2d'),gl=air.getContext('webgl2',{alpha:true,antialias:true});
+const thumbs34=models.map((_,i)=>"./fast34/"+i+"-0.png");thumbs34[15]="data:image/png;base64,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";
+const narrow=matchMedia('(max-width:950px),(pointer:coarse)');
+function layoutPreview(){const scene=$('scene');if(narrow.matches)scene.after($('views'));else scene.append($('views'))}
+layoutPreview();narrow.addListener(layoutPreview);
+$('picker').onclick=()=>document.querySelector('aside').scrollIntoView();
+if(!gl||!window.DecompressionStream){
+ for(const sel of ['#views','#tools','.controls','#rail','.facts','#legend'])document.querySelector(sel).style.display='none';
+ $('msg').textContent='当前设备仅支持图片预览，可切换机型';
+ function showPic(i){$('title').textContent=models[i][0];$('still').src=thumbs34[i];$('still').hidden=false;window.scrollTo(0,0)}
+ function searchPics(){$('list').replaceChildren();models.forEach(([name,key],i)=>{if(!(name+key).toLowerCase().includes($('query').value.toLowerCase()))return;let b=document.createElement('button'),pic=new Image();pic.loading="lazy";pic.src=thumbs34[i];b.append(pic,name);b.onclick=()=>showPic(i);$('list').append(b)})}
+ $('query').oninput=searchPics;searchPics();showPic(15)
+}else{
+let pending;
+
+const prog=gl.createProgram();
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 p;
+layout(location=1) in vec3 n;
+uniform vec3 pivot,angle,focus;
+uniform vec2 scale,offset,hinge;
+out vec3 localP;out vec3 normal;out float height;
+mat2 R(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+vec3 rot(vec3 v){v.yz=R(angle.x)*v.yz;v.xz=R(angle.y)*v.xz;v.xy=R(angle.z)*v.xy;return v;}
+vec3 fold(vec3 v){v.yz=R(hinge.x)*v.yz;v.xy=R(hinge.y)*v.xy;return v;}
+void main(){vec3 a=fold(p-pivot)+pivot;vec3 q=rot(a-focus);localP=a;normal=rot(fold(n));height=a.y;gl_Position=vec4(q.xy*scale+offset,-q.z*.009,1.);}`);
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 localP;
+uniform vec4 info;
+uniform vec4 rows[9];
+uniform int count;
+vec3 pane(vec3 N){
+ float sheen=smoothstep(-.2,.7,N.y);
+ return mix(vec3(.025,.062,.115),vec3(.115,.265,.38),sheen)+.09*pow(1.-abs(N.z),3.)+.075*exp(-abs(N.y-.31)*23.);
+}
+
+
+in vec3 normal;in float height;uniform vec3 color;out vec4 col;
+void main(){vec3 N=normalize(normal);if(N.z<0.)N=-N;float light=max(0.,dot(N,normalize(vec3(.45,1.,.48))));float s=pow(max(0.,dot(N,normalize(vec3(.4,.8,1.4)))),38.);
+vec3 rgb=color*(vec3(.51,.59,.69)+.48*light+.1*N.y)+.15*s+.085*pow(1.-abs(N.z),3.);
+float x=info.x*.5-localP.x*info.y, y=localP.y*info.y,z=abs(localP.z)*info.y;
+int index=int(info.z);
+float aa=clamp(fwidth(x)*.43,.005,.13);
+if(info.w>0.)rgb=pane(N); if(index>=13&&index<=16&&info.w<1.5&&x<(index==13?6.8:3.3)&&y>-.94&&y<-.3&&z<1.3&&(color.r<.2||info.w>0.))rgb=vec3(.55,.64,.72);
+if(index==23 && color.r>.6 && color.r<.8 && abs(y+.52)<.38 && z>2.3 && z<2.63 && x>5.)rgb=pane(N);
+for(int j=0;j<count;j++){
+ vec4 row=rows[j];float gap=(row.y-row.x)/(row.z-1.);
+ float dx=x-row.x-clamp(floor((x-row.x)/gap+.5),0.,row.z-1.)*gap;
+ vec2 ext=index==27?vec2(.155,.235):index==9?vec2(.157,.211):vec2(.137,.191);
+ vec2 q=abs(vec2(dx,y-row.w))-ext+.105;
+ float d=length(max(q,0.))+min(0.,max(q.x,q.y))-.105;
+ if(z>1.4&&z<3.75&&d<aa+.036){
+ rgb=mix(rgb,vec3(.39,.48,.57),1.-smoothstep(.021-aa,.021+aa,d));
+ rgb=mix(rgb,pane(N),1.-smoothstep(-aa,aa,d));}
+}
+col=vec4(rgb,1.);
+
+}`);
+gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+const U={};for(let k of ['pivot','angle','scale','offset','color','hinge','focus','count','info','rows[0]'])U[k]=gl.getUniformLocation(prog,k);
+const colors=[[.98,.99,1],[.095,.155,.21],[.66,.73,.84],[.085,.094,.118],[.86,.91,.97],[.41,.485,.59]];
+let id=15,cat=0,seq=0,meshes=[],mode=0,rot=.56,tilt=.29,zoom=1,gear=1,goal=1,fly=false,run=false,t=0,speed=1,prev=performance.now(),drag,tip=0,old=-1,dirty=true;
+function family(i){return i<10||i===29?'空客':i>=13&&i<=27?'波音':i===38?'特别收录':i===37?'直升机':i===11?'滑翔机':i===10?'安东诺夫':i===12?'ATR':i===30?'塞斯纳':i===39?'派珀':i===28?'英国宇航':i===35||i===36?'巴航工业':'庞巴迪'}
+
+
+let angles34=[];
+try{angles34=JSON.parse(localStorage.getItem('angles34'))||[]}catch{}
+function shuffle34(){
+ angles34=models.map((_,i)=>((Number(angles34[i])||0)+1+Math.floor(Math.random()*3))%4);
+ try{localStorage.setItem('angles34',JSON.stringify(angles34))}catch{}
+}
+shuffle34();
+function select34(){
+ home();shuffle34();cat=0;$('query').value='';document.querySelectorAll('.tabs button').forEach((x,i)=>x.classList.toggle('on',!i));list();
+ const active=$('list').querySelector('.on');if(active)active.scrollIntoView({block:'nearest'});$('query').focus({preventScroll:true})
+}
+$('swap').onclick=()=>{shuffle34();list()};
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&!e.altKey&&e.code==='KeyY'){e.preventDefault();if(!e.repeat)select34()}});
+function list(){let q=$('query').value.toUpperCase().replace(/[ -]/g,''),box=$('list');box.replaceChildren();models.forEach(([name,key],i)=>{let f=family(i),c=f==='波音'?1:f==='空客'?2:3;if(cat&&c!==cat||!(name+key+f).toUpperCase().replace(/[ -]/g,'').includes(q))return;
+let b=document.createElement('button');b.className=i===id?'on':'';const pic=new Image();pic.loading="lazy";pic.fetchPriority="low";pic.src=narrow.matches?thumbs34[i]:"./fast34/"+i+"-"+angles34[i]+".png";pic.alt='';const caption=document.createElement('span');caption.textContent=name;b.append(pic,caption);b.title=f+' / '+key;b.setAttribute('aria-pressed',String(i===id));b.onclick=()=>{load(i);if(narrow.matches)window.scrollTo(0,0)};box.append(b)});$('count').textContent=box.childElementCount+' / 41';if(!box.childElementCount)box.textContent='没有匹配的型号'}
+;['全部','波音','空客','其他'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=i?'':'on';b.onclick=()=>{cat=i;document.querySelector('.tabs .on').className='';b.className='on';list();$('list').scrollTop=0};document.querySelector('.tabs').append(b)});$('query').oninput=()=>{list();$('list').scrollTop=0};
+const sizes=[265525,272669,289566,397858,233611,201913,837029,203201,500339,219009,182407,176567,239279,156768,159775,248964,167808,190608,298169,403755,382417,148953,164771,150770,160003,192204,175855,145313,195945,505257,351495,152905,161385,297041,218466,245144,261033,360129,254032,191742,139347],rawSizes=[1451188,1492924,1567264,1574716,1229668,1093020,3220984,1320012,1971904,2029576,2478604,520200,1116864,774680,781280,1097672,810896,1537300,1841560,1743940,1668432,958108,1080016,1007608,1286668,1622596,1183928,1041400,949968,2028432,1503520,924916,976780,1324728,1193448,1068184,1128376,972100,730736,524600,784316];
+function decode(bytes){
+ let pos=0;
+ function num(){let n=0,b,shift=0;do{if(pos>=bytes.length||shift>28)throw Error('data');b=bytes[pos++];n|=(b&127)<<shift;shift+=7}while(b&128);return (n>>>1)^-(n&1)}
+ let size=num();if(size<=0||size>32000000||size%4)throw Error('size');
+ let buf=new ArrayBuffer(size),ints=new Int32Array(buf),floats=new Float32Array(buf),p=0;
+ while(p<ints.length){ints[p++]=num();ints[p++]=num();let n=ints[p++]=num(),c=ints[p++]=num();
+ if(n<0||c<0||p+6*n+c>ints.length)throw Error('mesh');
+ for(let a=0;a<6;a++){let value=0;for(let i=0;i<n;i++)floats[p+6*i+a]=(value+=num())/(a<3?4096:2048)}
+ p+=6*n;let value=0;for(let i=0;i<c;i++)ints[p++]=(value+=num())
+ }
+ if(pos!==bytes.length||p!==ints.length)throw Error('length');return buf
+}
+async function download(i,signal,compact){
+ const response=await fetch((compact?'./fast34/':'./mobile/34/')+i+'.bin',{signal,priority:'high'});
+ if(!response.ok)throw Error('network');
+ let reader=response.body.getReader(),chunks=[],got=0;
+ while(true){
+  let {value,done}=await reader.read();if(done)break;
+  chunks.push(value);got+=value.length;
+  if(!signal.aborted)$('msg').textContent=compact?'加载飞机 '+Math.min(99,Math.floor(got*100/sizes[i]))+'%':'备用模型加载中…'
+ }
+ let raw=await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ if(!compact&&raw.byteLength!==rawSizes[i])throw Error('length');
+ return compact?decode(new Uint8Array(raw)):raw
+}
+async function load(i){
+let token=++seq;id=i;home();list();$('msg').textContent='装载中…';
+let [name,key,L,W,legs,str]=models[i];$('title').textContent=name;$('maker').textContent=family(i)+'   /   '+(i===38?'FALCON':key);$('length').textContent=i===38?'—':L+' m';$('width').textContent=i===38?'—':W+' m';
+$('wheels').textContent=legs.length?legs.reduce((a,b)=>a+b[7]*2,0)+' / '+legs.length:'原模型';document.querySelector('[data-v="5"]').disabled=i===38;document.querySelector('[data-v="4"]').disabled=!legs.length;
+for(let m of meshes){gl.deleteVertexArray(m.va);m.buffers.forEach(b=>gl.deleteBuffer(b))}meshes=[];
+$('still').hidden=false;$('still').src=thumbs34[i];let buf;
+if(pending)pending.abort();
+for(const compact of [true,false]){
+ const ctrl=pending=new AbortController(),timer=setTimeout(()=>ctrl.abort(),compact?12000:16000);
+ try{buf=await download(i,ctrl.signal,compact);break}
+ catch{if(token!==seq)return;if(compact)$('msg').textContent='正在切换到备用模型…'}
+ finally{clearTimeout(timer)}
+}
+if(token!==seq)return;
+if(!buf){
+ $('msg').textContent='图片预览 · 3D 下载失败　';let retry=document.createElement('button');retry.textContent='重新加载';retry.onclick=()=>load(i);$('msg').append(retry);return
+}
+$('still').hidden=true;
+if(token!==seq)return;
+for(let pos=0;pos<buf.byteLength;){let [j,k,n,c]=new Int32Array(buf,pos,4);pos+=16;
+let va=gl.createVertexArray(),buffers=[];gl.bindVertexArray(va);
+for(let [kind,size] of [[gl.ARRAY_BUFFER,n*24],[gl.ELEMENT_ARRAY_BUFFER,c*4]]){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(kind,b);gl.bufferData(kind,new Uint8Array(buf,pos,size),gl.STATIC_DRAW);pos+=size}
+for(let a=0;a<2;a++){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,a*12)}
+meshes.push({va,buffers,j,k,c})}
+$('msg').textContent='';dirty=true;draw()}
+const phases=['滑行','起飞','爬升','巡航','进近','着陆','滑回'],times=[0,6,10,16,40,48,53];
+const lines=['机长：准备滑行，请系好安全带。','机长：准备起飞！','乘客：地面越来越远了。','机长：记得保存哦！','机长：准备降落。','乘客：我们落地啦！','机长：欢迎回来。'];
+function ramp(x,a,b){let u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)}
+function view(i){mode=i;rot=[.56,0,Math.PI/2,0,.38,.79][i];tilt=[.29,0,0,Math.PI/2,-.19,.13][i];zoom=1;document.querySelectorAll('[data-v]').forEach((b,k)=>b.classList.toggle('on',k===i));if(i===4)goal=gear=1;dirty=true}
+function sync(){ $('scene').classList.toggle('fly',fly);$('play').textContent=run?'Ⅱ　暂停':fly?'▶　继续':'▶　开始试飞';$('gear').disabled=fly||!models[id][4].length;$('legend').textContent=fly?'演示航线　·　自动收放':'拖动旋转　·　滚轮缩放';dirty=true}
+function home(){fly=run=false;t=old=0;goal=gear=1;$('bubble').hidden=true;view(0);sync()}
+function seek(x){if(!fly){view(0);fly=true}t=x;old=-1;sync()}
+phases.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>seek(times[i]);document.querySelector('.steps').append(b)});
+$('progress').oninput=e=>seek(+e.target.value);$('play').onclick=()=>{if(!fly)seek(0);run=!run;sync()};$('home').onclick=()=>{home();shuffle34();list()};
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:speed===4?.5:1;$('speed').textContent=speed+'×'};
+$('gear').onclick=()=>{if(mode===4)view(1);goal=1-goal;dirty=true};
+$('talk').onchange=()=>{$('bubble').hidden=true;old=-1;dirty=true};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(fly)home();view(+b.dataset.v)});
+$('reset').onclick=()=>view(0);
+function scale(k){zoom=Math.max(.5,Math.min(5,zoom*k));dirty=true}
+$('plus').onclick=()=>scale(1.18);$('minus').onclick=()=>scale(.84);
+air.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?1.12:.89)};
+const touches=new Map();let pinch=0;
+function resetGesture(){
+ const pts=[...touches.values()];drag=null;pinch=0;
+ if(pts.length===1)drag=[...pts[0],rot,tilt];
+ if(pts.length===2)pinch=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])
+}
+air.onpointerdown=e=>{if(fly)home();air.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);resetGesture()};
+air.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return;
+ touches.set(e.pointerId,[e.clientX,e.clientY]);
+ if(touches.size===2){let last=pinch;resetGesture();if(last>5&&pinch>5)scale(pinch/last)}
+ else if(drag){rot=drag[2]+(e.clientX-drag[0])*.012;tilt=Math.max(-1.57,Math.min(1.57,drag[3]+(e.clientY-drag[1])*.012));dirty=true}
+};
+air.onpointercancel=air.onpointerup=air.onlostpointercapture=e=>{touches.delete(e.pointerId);resetGesture()};
+air.ondblclick=()=>view(0);
+function background(up,w,h,base){
+ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffffff55';
+for(let i=0;i<18;i++){let x=((i*.345-t*.043+10)%1.3-.15)*w,y=(.19+.51*((i*7)%19)/19+up*.27)*h,r=(i%5+3)*w*.008;ctx.beginPath();ctx.ellipse(x,y,2*r,.29*r,0,0,7);ctx.ellipse(x-r*.3,y-.07*r,r,.54*r,0,0,7);ctx.fill()}
+let y=base+up*h*.65;ctx.fillStyle='#749985';ctx.fillRect(0,y-12,w,h);ctx.fillStyle='#536878';ctx.fillRect(0,y,w,h);ctx.fillStyle='#dae5e6';ctx.fillRect(0,y+4,w,2);
+for(let x=-(t*94%125);x<w;x+=125)ctx.fillRect(x,y+26,63,4);
+ctx.fillStyle='rgba(15,35,51,'+.36*(1-up)+')';ctx.beginPath();ctx.ellipse(w*.5,y+7,w*.22,7,0,0,7);ctx.fill()}
+function draw(){
+let w=air.width,h=air.height,ratio=w/h,legs=models[id][4],up=ramp(t,8,16)*(1-ramp(t,41,51)),turn=ramp(t,17,22)-ramp(t,31,36);
+let a=tilt,b=rot,c=0,focus=[0,0,0],off=0,ox=0,size=Math.max(49,ratio*21),phase=times.reduce((k,v,i)=>v<=t?i:k,0);
+if(fly){
+ gear=1-ramp(t,9,12)+ramp(t,42,45);a=tilt-.26+up*(.24+.25*Math.sin(turn*Math.PI));b=rot-.34+turn*2.68;c=.24*(ramp(t,6,9)-ramp(t,12,16))-.12*(ramp(t,40,43)-ramp(t,47,50))+.06*(ramp(t,48,50)-ramp(t,51,53));
+ size=Math.max(64,ratio*26)+up*16;ox=.18*Math.sin(t*.19);off=-.39+up*(.44+.085*Math.sin(t*.52));background(up,w,h,.695*h+(legs.length?legs[0][5]*-1:4)*w/size*zoom);
+ if(phase!==old&&$('talk').checked){$('bubble').textContent=lines[phase];$('bubble').hidden=false;tip=performance.now()+3100}
+ $('legend').textContent=phases[phase]+'　·　自动收放';old=phase
+}else if(mode===3)size=Math.max(48,ratio*54);
+else if(mode===4&&legs.length){let r=legs[id===10||[9,17,18].includes(id)?3:2];focus=[r[0],r[4]+.28*(r[1]-r[4]),r[2]];size=Math.max(r[6]*(r[7]*2.5+6),(r[1]-r[4]+r[6])*ratio*1.9)}
+let L=+models[id][2],unit=Math.max(L,+models[id][3])/40;
+if(!fly&&mode===5){let [d,y,w]=noses[id];focus=[(L/2-d)/unit,y/unit,0];size=(w||8.6)/unit*Math.max(1,ratio*.59);off=-.12}
+let groups=strips[id]||[];gl.uniform1i(U.count,groups.length);if(groups.length)gl.uniform4fv(U['rows[0]'],groups.flat());
+size/=zoom;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3f(U.angle,a,b,c);gl.uniform3fv(U.focus,focus);gl.uniform2f(U.offset,ox,off);gl.uniform2f(U.scale,2/size,2*ratio/size);
+for(let {j,k,c,va} of meshes){
+ let r=legs[j],x=0,y=0;if(r){let u=ramp(1-gear,j?.105:0,j?.985:.88);if(u>=.96)continue;if(r[3])x=u*r[3]*1.623;else y=-1.58*u}
+ gl.uniform3fv(U.pivot,r?r.slice(0,3):[0,0,0]);gl.uniform2f(U.hinge,x,y);gl.uniform4f(U.info,L,unit,id,k===6?1:k===7?2:0);gl.uniform3fv(U.color,colors[k>=6?1:k+(r?3:0)]);gl.bindVertexArray(va);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,0)}
+$('gear').textContent=goal?'收起轮组':'放下轮组';$('state').textContent=!legs.length?'原装结构':gear===1?'已放下':gear===0?'已收起':Math.round(gear*100)+'% 展开';
+$('clock').textContent=(t===60?'01:00':'00:'+String(Math.floor(t)).padStart(2,'0'))+' / 01:00';$('progress').value=t;document.querySelectorAll('.steps button').forEach((e,i)=>e.classList.toggle('active',fly&&phase===i))
+}
+function frame(now){let dt=Math.min(.09,(now-prev)/1000);prev=now;
+ if(run){t+=dt*speed;if(t>=60)t=0;dirty=true}
+ if(!fly&&gear!==goal){gear+=Math.sign(goal-gear)*Math.min(dt*.65,Math.abs(gear-goal));dirty=true}
+ if(now>tip)$('bubble').hidden=true;
+ if(dirty){dirty=false;draw()}requestAnimationFrame(frame)}
+new ResizeObserver(()=>{let d=Math.min(2,devicePixelRatio);air.width=sky.width=air.clientWidth*d;air.height=sky.height=air.clientHeight*d;dirty=true}).observe(air);
+load(15).catch(e=>$('msg').textContent=e.message);$('list').scrollTop=650;requestAnimationFrame(frame);
+}
+</script></html>
